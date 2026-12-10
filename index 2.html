@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>QuizRaid</title>
+<meta name="description" content="Live quiz games: host from the big screen, join with a PIN from any phone.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1a1248;--ink:#1d1a33;--muted:#6b6790;--acc:#ffc93c;--pink:#ff4f8b;--ok:#1fbf75;--bad:#ff4d4d;
+  --c0:#ef4b5c;--c1:#2f7df6;--c2:#f08c00;--c3:#14a86a;--r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Fredoka',system-ui,sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 15% -10%,#4a33c4 0,transparent 55%),radial-gradient(circle at 100% 100%,#8a2d8f 0,transparent 45%),var(--bg);background-attachment:fixed}
+a{color:inherit}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+h1,h2,h3{margin:.2em 0 .4em;line-height:1.15}
+p{line-height:1.45}
+.muted{color:var(--muted)} .muted-l{color:rgba(255,255,255,.7)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.center{text-align:center}
+.narrow{max-width:460px;margin:40px auto}
+
+/* top bar */
+#topbar{display:flex;align-items:center;gap:16px;padding:12px 22px;background:rgba(10,6,40,.45);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.logo{font-weight:700;font-size:1.6rem;text-decoration:none;letter-spacing:.3px;white-space:nowrap}
+.logo span{color:var(--acc)}
+.nav a{text-decoration:none;font-weight:500;opacity:.85;margin-right:14px}
+.nav a:hover{opacity:1}
+.mebtn{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:600}
+.mebtn .av{font-size:1.5rem}
+body.ingame #topbar{display:none}
+.coinpill{background:rgba(255,201,60,.18);color:var(--acc);border-radius:99px;padding:5px 12px;font-weight:700;white-space:nowrap;text-decoration:none}
+.coinpill.big{font-size:1.4rem;padding:8px 18px}
+/* shop */
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:18px}
+.pack{background:#fff;color:var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;flex-direction:column}
+.packtop{padding:22px 10px 16px;text-align:center;color:#fff}
+.packtop .pi{font-size:4rem;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+.packtop h3{margin:6px 0 0;font-size:1.35rem}
+.packbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.drops{display:flex;flex-wrap:wrap;gap:4px}
+.drop{font-size:1.45rem;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;border:3px solid var(--rc);background:#f6f4ff}
+.drop.locked{filter:grayscale(1);opacity:.35}
+.odds{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.odds b{color:var(--rc)}
+.modal{position:fixed;inset:0;background:rgba(8,4,30,.82);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modalbox{text-align:center;max-width:420px;width:100%}
+.shake{font-size:7rem;display:inline-block;animation:shake .5s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.05)}75%{transform:rotate(12deg) scale(1.05)}}
+.revealcard{background:#fff;color:var(--ink);border-radius:24px;padding:26px 20px;border:6px solid var(--rc);box-shadow:0 0 60px var(--rc);animation:pop .4s}
+.revealcard .big{font-size:6rem;line-height:1.1}
+.revealcard .btn.ghost{background:#eeebfb;color:var(--ink)}
+.rar{display:inline-block;background:var(--rc);color:#fff;border-radius:99px;padding:3px 14px;font-weight:700;font-size:.9rem}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:12px}
+.ctile{background:#fff;color:var(--ink);border-radius:16px;padding:12px 6px 10px;text-align:center;border:4px solid var(--rc);position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ctile .e{font-size:2.6rem}
+.ctile small{font-size:.78rem;color:var(--muted)}
+.ctile.locked .e{filter:grayscale(1) brightness(.2);opacity:.6}
+.ctile.on{box-shadow:0 0 0 4px var(--acc)}
+.ctile .cnt{position:absolute;top:4px;right:6px;background:var(--ink);color:#fff;border-radius:99px;font-size:.75rem;padding:1px 7px}
+.ctile .btn{margin-top:4px}
+.playgrid{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:24px;align-items:stretch}
+@media(max-width:760px){.playgrid{grid-template-columns:1fr}}
+.solohero{display:flex;flex-direction:column;justify-content:center}
+.chest .lid.box{filter:hue-rotate(160deg)}
+.lbx{font-size:.95rem;letter-spacing:1px}
+.track{display:flex;flex-direction:column;gap:10px}
+.lane{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:10px;color:var(--ink)}
+.lane .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.road{position:relative;height:44px;border-radius:12px;background:repeating-linear-gradient(90deg,#3a3f52 0 26px,#444a60 26px 52px);border:3px solid #22263a}
+.road::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.45)}
+.car{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1.9rem;transition:left .6s cubic-bezier(.3,1.4,.6,1);z-index:2}
+.finish{position:absolute;right:-4px;top:50%;transform:translateY(-50%);font-size:1.6rem;z-index:1}
+.lane b{text-align:right}
+.chest .lid.water{font-size:3.4rem}
+@media(max-width:600px){#topbar{gap:10px;padding:10px 12px}.logo{font-size:1.25rem}.nav a{margin-right:8px;font-size:.95rem}.hide-sm,.nav a.ns{display:none}#topbar .btn{white-space:nowrap}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--acc);color:var(--ink);padding:10px 18px;border-radius:12px;font-weight:600;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.card .btn.ghost{background:#eeebfb;color:var(--ink)}
+.btn.small{padding:6px 12px;font-size:.9rem;border-radius:10px}
+.btn.big{font-size:1.25rem;padding:14px 26px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+main{max-width:1120px;margin:0 auto;padding:26px 18px 90px}
+.card{background:#fff;color:var(--ink);border-radius:var(--r);padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+input,textarea,select{font:inherit;border:2px solid #ddd9f3;border-radius:12px;padding:10px 12px;width:100%;color:var(--ink);background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#8b74ff}
+label{font-weight:600;font-size:.92rem;display:block;margin-bottom:5px}
+.check{display:flex;gap:8px;align-items:center;font-weight:500}
+.check input{width:auto}
+.section{margin-top:34px}
+.tag{display:inline-block;background:rgba(255,255,255,.16);padding:3px 10px;border-radius:99px;font-size:.85rem;font-weight:600}
+.card .tag{background:#efecff;color:#5a43d6}
+.bigemoji{font-size:4rem;line-height:1}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:34px;align-items:center;margin-top:10px}
+.joinbox{display:flex;flex-direction:column;gap:12px;text-align:center}
+.joinbox h1{margin-bottom:4px}
+.pin{font-size:1.8rem;text-align:center;letter-spacing:6px;font-weight:700}
+.herotext h2{font-size:2.4rem;margin-bottom:10px}
+.herotext h2 span{color:var(--acc)}
+.herotext p{font-size:1.15rem;color:rgba(255,255,255,.82);max-width:520px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.herotext h2{font-size:1.8rem}}
+
+/* quiz cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.qcard{background:#fff;color:var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.2);display:flex;flex-direction:column}
+.qcover{height:92px;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.qbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.qbody h3{margin:0;font-size:1.15rem}
+.qbody p{margin:0;font-size:.92rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:.82rem;color:var(--muted);margin-top:auto}
+.meta a{color:#5a43d6;font-weight:600;text-decoration:none}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pagehead input{max-width:380px}
+
+/* editor */
+.metagrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.metagrid .full{grid-column:1/-1}
+@media(max-width:700px){.metagrid{grid-template-columns:1fr}}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{width:40px;height:40px;border-radius:10px;background:#f2f0fb;font-size:1.3rem;border:3px solid transparent}
+.pick button.on{border-color:#5a43d6}
+.qedit{margin-top:16px}
+.qhead{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.qhead select{width:auto;padding:6px 8px}
+.icon{width:34px;height:34px;border-radius:9px;background:#f2f0fb;font-size:1rem}
+.icon:hover{background:#e4dffb}
+.ansedit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:600px){.ansedit{grid-template-columns:1fr}}
+.ansin{display:flex;align-items:center;gap:8px;border-radius:12px;padding:6px 8px;color:#fff}
+.ansin input[type=text]{border:0}
+.ansin input[type=radio]{width:22px;height:22px;flex:none;accent-color:#fff;cursor:pointer}
+.hint{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}
+.shape{font-size:1.1rem;width:22px;text-align:center;flex:none}
+
+/* profile */
+.profhead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.profhead .bigemoji{font-size:5rem;background:#f2f0fb;border-radius:24px;padding:10px 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:18px}
+.stat{background:#f6f4ff;border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:1.7rem;color:#5a43d6}
+.stat span{font-size:.85rem;color:var(--muted)}
+
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.mode{background:#fff;color:var(--ink);border-radius:var(--r);padding:18px;text-align:left;border:4px solid transparent;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .1s}
+.mode:hover{transform:translateY(-2px)}
+.mode.on{border-color:var(--acc);box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 4px rgba(255,201,60,.35)}
+.micon{font-size:2.6rem}
+.mode p{color:var(--muted);font-size:.95rem;margin:.3em 0 .7em}
+.settings{margin-top:20px;display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap}
+.settings select{width:auto}
+
+/* host */
+.joininfo{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.joininfo p{margin:.2em 0;font-size:1.2rem}
+.joininfo a{color:#5a43d6;word-break:break-all}
+.pinbox{background:var(--ink);color:#fff;border-radius:16px;padding:10px 26px;text-align:center}
+.pinbox span{display:block;font-size:.9rem;opacity:.7}
+.pinbox b{font-size:3.2rem;letter-spacing:6px}
+.lobbyhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.plist{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;font-weight:600;font-size:1.1rem;animation:pop .3s}
+.chip:hover{background:#ffe3e3;text-decoration:line-through}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.hqtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.qtext{font-size:1.9rem;font-weight:600;text-align:center;padding:34px 24px;position:relative}
+.qtext.small{font-size:1.3rem;padding:20px 16px}
+.timer{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:62px;height:62px;border-radius:50%;background:#5a43d6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.timerbar{height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.timerbar div{height:100%;background:var(--acc);width:100%;transition:width .25s linear}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.ans{display:flex;align-items:center;gap:12px;color:#fff;border-radius:16px;padding:22px 20px;font-size:1.35rem;font-weight:600;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.25);position:relative}
+.ans .cnt{margin-left:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:2px 12px}
+.ans.dim{opacity:.35}
+.ans.right{outline:5px solid #fff}
+.answers.tap .ans{min-height:110px;font-size:1.2rem;transition:transform .1s}
+.answers.tap .ans:active{transform:scale(.97)}
+.answers.tap .ans.wrongpick{opacity:.5;outline:5px solid #fff}
+@media(max-width:600px){.answers{grid-template-columns:1fr;gap:10px}.answers.tap .ans{min-height:70px}.qtext{font-size:1.4rem;padding:24px 16px 24px 84px}}
+.bigtimer{font-size:2.4rem;font-weight:700;background:rgba(0,0,0,.25);border-radius:14px;padding:4px 18px;font-variant-numeric:tabular-nums}
+.split{display:grid;grid-template-columns:3fr 2fr;gap:18px}
+@media(max-width:800px){.split{grid-template-columns:1fr}}
+.lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lb li{display:flex;align-items:center;gap:12px;background:#f6f4ff;color:var(--ink);border-radius:12px;padding:8px 14px;font-size:1.1rem}
+.lb .rank{font-weight:700;color:#5a43d6;width:26px}
+.lb .av{font-size:1.5rem}
+.lb .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed div{padding:8px 0;border-bottom:1px solid #eee;font-size:1rem}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:20px 0 30px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px}
+.pod .av{font-size:3rem}
+.pod .step{width:100%;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:2.4rem;font-weight:700;padding-top:10px;color:var(--ink)}
+.p1 .step{height:160px;background:var(--acc)}
+.p2 .step{height:115px;background:#d9dcef}
+.p3 .step{height:80px;background:#f0a66b}
+
+/* player */
+.pwrap{min-height:100vh;display:flex;flex-direction:column}
+.phud{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(10,6,40,.5);font-weight:600;font-size:1.05rem;position:sticky;top:0;z-index:5}
+.phud .score{margin-left:auto;background:var(--acc);color:var(--ink);border-radius:99px;padding:4px 14px}
+.phud .hudtimer{font-variant-numeric:tabular-nums;opacity:.9}
+.pview{flex:1;max-width:760px;width:100%;margin:0 auto;padding:18px 14px 40px}
+.pmsg{text-align:center;padding-top:24px}
+.pmsg h2{font-size:1.9rem}
+.gain{font-size:2.4rem;font-weight:700;color:var(--acc);margin:.2em 0}
+.good{background:rgba(31,191,117,.15);border-radius:24px;padding-bottom:20px}
+.badbg{background:rgba(255,77,77,.13);border-radius:24px;padding-bottom:20px}
+.choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;max-width:460px;margin:18px auto 0}
+.term{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0c1b12;color:#3dff8e;letter-spacing:2px;box-shadow:0 4px 0 #000}
+.chests,.rewards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.chest,.reward{background:#fff;color:var(--ink);border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .15s}
+.chest:hover:not(:disabled),.reward:hover:not(:disabled){transform:translateY(-4px) rotate(-1deg)}
+.chest .lid{font-size:3.6rem}
+.chest .ci,.reward .ci{font-size:2.6rem}
+.chest b,.reward b{font-size:1.25rem}
+.chest small,.reward small{color:var(--muted);font-size:.85rem;padding:0 6px}
+.chest.open{animation:pop .35s}
+.chest.other{opacity:.45;transform:scale(.92)}
+.chest.picked{outline:5px solid var(--acc)}
+.targets{display:flex;flex-direction:column;gap:10px;margin-top:18px;text-align:left}
+.target{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:14px;padding:12px 16px;font-size:1.15rem;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.target .av{font-size:1.8rem}.target .nm{flex:1;font-weight:600}
+.target:hover:not(:disabled){background:#fff6d6}
+.avpick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.avpick button{font-size:1.7rem;width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.12)}
+.avpick button.on{background:var(--acc)}
+.fb{margin-top:16px;text-align:center;font-size:1.3rem;font-weight:600}
+
+/* toasts */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;width:min(92vw,440px)}
+.toast{background:#fff;color:var(--ink);padding:12px 16px;border-radius:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);border-left:6px solid #5a43d6;animation:pop .25s}
+.toast.ok{border-color:var(--ok)}.toast.bad{border-color:var(--bad)}
+.setup ol{line-height:1.7}
+.setup code{background:#f2f0fb;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header id="topbar"></header>
+<main id="app"></main>
+<div id="toasts"></div>
+
+<!-- Safety net: if the game script can't start, explain why instead of showing a blank page -->
+<script>
+window.__booted = false; window.__errs = [];
+window.addEventListener('error', function (e) {
+  window.__errs.push((e.message || 'Error') + (e.lineno ? ' (línea ' + e.lineno + ')' : ''));
+  if (window.__booted) return;
+  showBootHelp();
+});
+function showBootHelp(){
+  if (window.__booted) return;
+  var app = document.getElementById('app'); if (!app) return;
+  var file = location.protocol === 'file:';
+  var errs = window.__errs.map(function (m) { return '<li><code>' + m.replace(/[&<>]/g, '') + '</code></li>'; }).join('');
+  app.innerHTML =
+    '<div class="card narrow" style="max-width:680px">' +
+    '<div class="bigemoji">⚠️</div><h1>El juego no ha podido arrancar</h1>' +
+    (errs ? '<p><b>Error detectado:</b></p><ul>' + errs + '</ul>' : '') +
+    '<p><b>Causas más comunes:</b></p><ol style="line-height:1.7">' +
+    '<li><b>La configuración de Firebase se pegó mal.</b> Pega solo lo de dentro de <code>{ … }</code> (apiKey, authDomain…). ' +
+    'No pegues líneas <code>import …</code> ni <code>const app = initializeApp(…)</code>, y no repitas <code>const firebaseConfig</code>.</li>' +
+    '<li><b>Sin internet:</b> el juego descarga Firebase desde gstatic.com al abrirse.</li>' +
+    (file ? '<li><b>Lo has abierto como archivo del ordenador</b> (file://). Para ver la página vale, pero el inicio de sesión con Google solo funciona cuando lo subes a tu web <code>.pages.dev</code>.</li>' : '') +
+    '<li>Un bloqueador de anuncios o una extensión puede estar bloqueando gstatic.com o googleapis.com.</li>' +
+    '</ol><p class="muted">Pulsa F12 → pestaña <b>Console</b> para ver el error completo.</p></div>';
+}
+setTimeout(showBootHelp, 6000);
+</script>
+
+<script type="module">
+/* =====================================================================
+   1) PASTE YOUR FIREBASE CONFIG HERE  (Firebase console → Project settings
+      → Your apps → Web app → "SDK setup and configuration" → Config)
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCcZYuHP0Lp1M6XicBtqcgBOj8yhHGKxNA",
+  authDomain: "quizraidonline.firebaseapp.com",
+  projectId: "quizraidonline",
+  storageBucket: "quizraidonline.firebasestorage.app",
+  messagingSenderId: "795023306868",
+  appId: "1:795023306868:web:b1bd258cc698dcbd646121"
+};
+const APP_NAME = ["Quiz", "Raid"];   // shown as "Quiz" + highlighted "Raid"
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, orderBy,
+  limit, getDocs, onSnapshot, increment, runTransaction, Timestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+window.__booted = true;   // imports loaded and the script parsed fine
+
+/* ---------------- constants & content ---------------- */
+const SHAPES = ['▲','◆','●','■'];
+// Free avatars everyone has. The rest come from packs in the shop.
+const AVATARS = ['🙂','😎','🤓','🥳','🤠','😺','🐣','🐧'];
+const RARITY = {
+  common:    { n:'Common',    c:'#8f98ad', w:60, sell:2 },
+  uncommon:  { n:'Uncommon',  c:'#22b367', w:25, sell:5 },
+  rare:      { n:'Rare',      c:'#2f7df6', w:10, sell:15 },
+  epic:      { n:'Epic',      c:'#a64dff', w:4,  sell:50 },
+  legendary: { n:'Legendary', c:'#f5a300', w:1,  sell:200 },
+};
+const PACKS = [
+  { id:'snack', name:'Snack Pack', icon:'🍿', price:20, color:'#ff7a3d', items:[
+    ['apple','🍎','Apple','common'],['banana','🍌','Banana','common'],['carrot','🥕','Carrot','common'],['cookie','🍪','Cookie','common'],
+    ['pizza','🍕','Pizza','uncommon'],['burger','🍔','Burger','uncommon'],['taco','🌮','Taco','uncommon'],
+    ['donut','🍩','Donut','rare'],['cupcake','🧁','Cupcake','rare'],['sushi','🍣','Sushi','epic'],['cake','🎂','Birthday Cake','legendary'] ]},
+  { id:'animal', name:'Animal Pack', icon:'🐾', price:25, color:'#22b367', items:[
+    ['dog','🐶','Dog','common'],['cat','🐱','Cat','common'],['bunny','🐰','Bunny','common'],['hamster','🐹','Hamster','common'],['chick','🐔','Chicken','common'],
+    ['fox','🦊','Fox','uncommon'],['panda','🐼','Panda','uncommon'],['koala','🐨','Koala','uncommon'],
+    ['lion','🦁','Lion','rare'],['tiger','🐯','Tiger','rare'],['unicorn','🦄','Unicorn','epic'],['trex','🦖','T-Rex','legendary'] ]},
+  { id:'ocean', name:'Ocean Pack', icon:'🌊', price:30, color:'#13a5c8', items:[
+    ['fish','🐟','Fish','common'],['crab','🦀','Crab','common'],['shrimp','🦐','Shrimp','common'],['puffer','🐡','Pufferfish','common'],
+    ['octopus','🐙','Octopus','uncommon'],['turtle','🐢','Turtle','uncommon'],['dolphin','🐬','Dolphin','uncommon'],
+    ['shark','🦈','Shark','rare'],['whale','🐳','Whale','rare'],['squid','🦑','Giant Squid','epic'],['mer','🧜','Merfolk','legendary'] ]},
+  { id:'space', name:'Space Pack', icon:'🚀', price:35, color:'#5a43d6', items:[
+    ['star','⭐','Star','common'],['moon','🌙','Moon','common'],['comet','☄️','Comet','common'],
+    ['planet','🪐','Planet','uncommon'],['ufo','🛸','UFO','uncommon'],['rocket','🚀','Rocket','uncommon'],
+    ['alien','👽','Alien','rare'],['invader','👾','Invader','rare'],['robot','🤖','Robot','epic'],['galaxy','🌌','Galaxy','legendary'] ]},
+  { id:'fantasy', name:'Fantasy Pack', icon:'🔮', price:40, color:'#c2368f', items:[
+    ['shroom','🍄','Mushroom','common'],['bat','🦇','Bat','common'],['frog','🐸','Frog','common'],
+    ['fairy','🧚','Fairy','uncommon'],['elf','🧝','Elf','uncommon'],['wizard','🧙','Wizard','uncommon'],
+    ['vampire','🧛','Vampire','rare'],['genie','🧞','Genie','rare'],['ghost','👻','Ghost','epic'],['dragon','🐉','Dragon','legendary'] ]},
+];
+const ITEMS = PACKS.flatMap(p => p.items.map(([id,e,name,r]) => ({ id, e, name, r, pack:p.id })));
+function rollPack(pack){
+  const items = ITEMS.filter(i => i.pack === pack.id);
+  const rars = Object.keys(RARITY).filter(r => items.some(i => i.r === r));
+  const r = weighted(rars.map(k => [RARITY[k].w, () => k]));
+  return rand(items.filter(i => i.r === r));
+}
+const COVERS = ['🧠','🌍','🔬','➗','📚','🎨','🎵','⚽','🐾','🚀','🏛️','💻','🍕','🎬','🧪','🗺️'];
+const QCOLORS = ['#7c5cff','#ff4f8b','#ffb020','#1fbf75','#3d8bff','#ff7a3d','#13b5c8','#a64dff'];
+const PASSWORDS = ['PIXEL','NEBULA','TURBO','MANGO','QUASAR','WAFFLE','GLITCH','ROCKET','CACTUS','ZEPHYR',
+  'NOODLE','COMET','VORTEX','PANDA','LASER','JELLY','ORBIT','TOFU','RADAR','BANANA','SPARK','NINJA','YETI','DISCO'];
+const MODES = [
+  { id:'classic', icon:'⚡', name:'Classic', unit:'pts', pace:'Host-paced',
+    desc:'Everyone answers the same question shown on the big screen. Faster right answers score more points.' },
+  { id:'treasure', icon:'🪙', name:'Treasure Hunt', unit:'🪙', pace:'Self-paced',
+    desc:'Answer at your own speed. Every right answer opens a mystery chest: gold, multipliers, losses, steals and swaps.' },
+  { id:'hack', icon:'💻', name:'Crypto Heist', unit:'💾', pace:'Self-paced',
+    desc:'Mine crypto by answering, upgrade your miner, protect yourself with a firewall and hack others by guessing their password.' },
+  { id:'race', icon:'🏎️', name:'Speed Race', unit:'🏁', pace:'Self-paced',
+    desc:'First to the finish line wins! Every right answer moves you forward. Grab turbos and throw banana peels at your rivals.' },
+  { id:'survival', icon:'🔥', name:'Last One Standing', unit:'pts', pace:'Self-paced',
+    desc:'Everyone starts with 3 lives. Wrong answers cost a life, streaks multiply your points and fireballs knock lives off rivals.' },
+  { id:'fishing', icon:'🎣', name:'Fishing Frenzy', unit:'kg', pace:'Self-paced',
+    desc:'Each right answer lets you cast your line. Catch anything from an old boot to a golden whale, upgrade your rod and beware of thieves.' },
+];
+const modeOf = id => MODES.find(m => m.id === id) || MODES[0];
+
+const FEATURED = [
+  { title:'General Knowledge', description:'A friendly warm-up about the world around us.', cover:'🌍', color:'#3d8bff', tags:['trivia','general'],
+    questions:[
+      {q:'Which planet is known as the Red Planet?', a:['Mars','Venus','Jupiter','Saturn'], c:0, t:20},
+      {q:'How many continents are there?', a:['5','6','7','8'], c:2, t:20},
+      {q:'What is the largest ocean on Earth?', a:['Atlantic','Indian','Arctic','Pacific'], c:3, t:20},
+      {q:'Which language has the most native speakers?', a:['English','Mandarin Chinese','Spanish','Hindi'], c:1, t:20},
+      {q:'What is the capital of Australia?', a:['Sydney','Melbourne','Canberra','Perth'], c:2, t:20},
+      {q:'Who painted the Mona Lisa?', a:['Michelangelo','Leonardo da Vinci','Raphael','Van Gogh'], c:1, t:20},
+      {q:'Which gas do plants take in from the air?', a:['Oxygen','Nitrogen','Carbon dioxide','Helium'], c:2, t:20},
+      {q:'How many sides does a hexagon have?', a:['5','6','7','8'], c:1, t:20},
+    ]},
+  { title:'Math Sprint', description:'Quick mental maths. Speed counts!', cover:'➗', color:'#ff4f8b', tags:['math','numbers'],
+    questions:[
+      {q:'7 × 8 = ?', a:['54','56','63','64'], c:1, t:10},
+      {q:'144 ÷ 12 = ?', a:['11','12','13','14'], c:1, t:10},
+      {q:'What is 15% of 200?', a:['15','20','30','35'], c:2, t:20},
+      {q:'2 to the power of 5 = ?', a:['10','16','25','32'], c:3, t:10},
+      {q:'√81 = ?', a:['7','8','9','10'], c:2, t:10},
+      {q:'0.5 + 0.25 = ?', a:['0.55','0.7','0.75','1'], c:2, t:10},
+      {q:'What is the next prime number after 13?', a:['15','17','19','21'], c:1, t:20},
+      {q:'The angles of a triangle add up to…', a:['90°','180°','270°','360°'], c:1, t:10},
+    ]},
+  { title:'Science Basics', description:'Atoms, organs, stars and more.', cover:'🔬', color:'#1fbf75', tags:['science','biology','physics'],
+    questions:[
+      {q:'What is the chemical symbol for gold?', a:['Ag','Gd','Au','Go'], c:2, t:20},
+      {q:'Which part of the cell holds most of its DNA?', a:['Nucleus','Ribosome','Membrane','Cytoplasm'], c:0, t:20},
+      {q:'Roughly how fast does light travel?', a:['300 km/s','3,000 km/s','300,000 km/s','3,000,000 km/s'], c:2, t:20},
+      {q:'At sea level, water boils at…', a:['90 °C','100 °C','110 °C','120 °C'], c:1, t:20},
+      {q:'What is the hardest natural substance?', a:['Gold','Iron','Diamond','Quartz'], c:2, t:20},
+      {q:'Which organ pumps blood around the body?', a:['Lungs','Liver','Heart','Kidneys'], c:2, t:20},
+      {q:'Which force keeps us on the ground?', a:['Magnetism','Gravity','Friction','Inertia'], c:1, t:20},
+      {q:'Which star is closest to Earth?', a:['Proxima Centauri','Sirius','The Sun','Polaris'], c:2, t:20},
+    ]},
+];
+
+/* ---------------- tiny helpers ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand = arr => arr[Math.floor(Math.random()*arr.length)];
+const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmtNum = n => Math.round(n||0).toLocaleString();
+const fmtTime = ms => { const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const pct = p => Math.round(p*100)+'%';
+const safeColor = c => /^#[0-9a-f]{6}$/i.test(c||'') ? c : '#7c5cff';
+const expiry = () => Timestamp.fromMillis(Date.now() + 24*3600*1000);
+const ls = { get:k=>{try{return localStorage.getItem(k)}catch{return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}} };
+function weighted(table){ const tot=table.reduce((s,[w])=>s+w,0); let r=Math.random()*tot; for(const [w,f] of table){ if((r-=w)<0) return f(); } return table[0][1](); }
+// Shuffle the answers of one question and keep track of where the right one went
+function shuffleAnswers(q){ const idx = shuffle(q.a.map((_,i)=>i)); return { ...q, a:idx.map(i=>q.a[i]), c:idx.indexOf(q.c) }; }
+
+// Swear-word filter (English + Spanish). Catches accents, l33t-speak, spacing and repeated letters.
+// BAD_PARTS are blocked anywhere inside a word; BAD_WORDS only as a whole word (so "computadora" or "grape" are fine).
+const BAD_PARTS = ['fuck','shit','bitch','cunt','pussy','asshole','bastard','nigga','nigger','faggot','slut','whore','porn',
+  'retard','mierda','joder','jodete','cabron','gilipolla','gilipoya','maricon','zorra','follar','follando','verga','pendejo',
+  'chinga','cojon','pajero','subnormal','mamon','mamada','hijoputa','putita','putilla','putero','putada','motherf','wank',
+  'dildo','bollocks','twat','malparid','gonorrea','huevon','pelotudo','boludo','carajo','mamahuevo','chupapij','chupapol',
+  'xvideo','pornhub','onlyfan','masturb','conazo','polvazo','cagon','mecago','estupid','idiot','imbecil'];
+const BAD_WORDS = ['ass','arse','cum','tit','fag','cock','dick','dicks','prick','puta','puto','putas','putos','polla','pollas',
+  'culo','culos','cono','idiota','tonto','tonta','wtf','stfu','fck','fuk','fk','hdp','ptm','mrd','perra','perras','pinga',
+  'hostia','ostia','weon','wn','marica','caca','damn','tetas','nalgas','bragas','tanga'];
+// Extra words that are fine in a biology/history quiz but not as somebody's nickname
+const NAME_PARTS = ['hitler','nazi','penis','vagina','semen','esperma','orgasm','condon','violacion','violador','porno','sexy'];
+const NAME_WORDS = ['sex','sexo','pene','penes','rape','violar','kkk','xxx','tits','teta','pedo','pis','sida'];
+const squash = w => w.replace(/(.)\1+/g, '$1');
+const BAD_W = new Set(BAD_WORDS.map(squash)), BAD_P = BAD_PARTS.map(squash);
+const NAME_W = new Set([...BAD_W, ...NAME_WORDS.map(squash)]), NAME_P = [...BAD_P, ...NAME_PARTS.map(squash)];
+const normText = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[0134578@$!|]/g, c => ({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s','!':'i','|':'i'})[c]);
+// Word-by-word check, plus spaced-out letters like "p u t a" or "f.u.c.k"
+function badText(t, W=BAD_W, P=BAD_P){
+  const base = normText(t), words = base.split(/[^a-z]+/).filter(Boolean).map(squash);
+  const hit = w => W.has(w) || P.some(b => w.includes(b));
+  if (words.some(hit)) return true;
+  const spaced = base.match(/\b(?:[a-z][^a-z0-9]){2,}[a-z]\b/g) || [];
+  return spaced.some(m => hit(squash(m.replace(/[^a-z]/g,''))));
+}
+// Nicknames are short, so also check them with all the letters glued together ("xX_puta_Xx")
+function badName(n){
+  const all = squash(normText(n).replace(/[^a-z]/g, ''));
+  return badText(n, NAME_W, NAME_P) || NAME_W.has(all) || NAME_P.some(b => all.includes(b));
+}
+
+/* ---------- CSV import ---------- */
+function parseCSV(text){
+  text = String(text).replace(/^\uFEFF/, '');
+  const sample = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 8).join('\n');
+  const delim = [';', ',', '\t'].map(d => [d, sample.split(d).length]).sort((a,b) => b[1]-a[1])[0][0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+// Accepts: our template, Blooket's CSV template, or simple "question, answer1, answer2, ..., correct, time" files.
+function csvToQuestions(rows){
+  const low = r => r.map(c => c.toLowerCase());
+  let hi = rows.findIndex(r => low(r).some(c => /question|pregunta/.test(c)) && low(r).some(c => /answer|respuesta|opci|option|choice/.test(c)));
+  let col = { q:0, a:[1,2,3,4], c:5, t:6 };
+  if (hi >= 0) {
+    const h = low(rows[hi]), find = re => h.findIndex(c => re.test(c));
+    let qi = find(/question text|texto/);
+    if (qi < 0) qi = h.findIndex(c => /question|pregunta/.test(c) && !/#|num|n[ºo]/.test(c));
+    const a = h.map((c,i) => [c,i]).filter(([c]) => /answer|respuesta|opci|option|choice/.test(c) && !/correct/.test(c)).map(([,i]) => i).slice(0,4);
+    col = { q:Math.max(qi,0), a, c:find(/correct/), t:find(/time|tiempo|seg/) };
+    // "Correct answer, Wrong 1, Wrong 2…" style (Quizizz/Kahoot exports, many teachers' sheets)
+    const wrong = h.map((c,i) => [c,i]).filter(([c]) => /incorrect|wrong|falsa|erron/.test(c)).map(([,i]) => i);
+    const right = h.findIndex(c => /correct|correcta|verdadera/.test(c) && !/incorrect/.test(c));
+    if (wrong.length && right >= 0) col = { q:Math.max(qi,0), a:[right, ...wrong].slice(0,4), c:-1, t:find(/time|tiempo|seg/) };
+  } else {
+    // no header row: if column 6 doesn't look like a time, there's no time column
+    col.t = rows.some(r => /^\d+$/.test(r[6]||'')) ? 6 : -1;
+  }
+  const out = []; let skipped = 0;
+  for (const r of rows.slice(hi + 1)) {
+    const text = (r[col.q]||'').slice(0,300);
+    const raw = col.a.map(i => (r[i]||'').slice(0,120));
+    const answers = raw.filter(Boolean);
+    if (!text || answers.length < 2) { skipped++; continue; }
+    let c = 0;
+    const v = col.c >= 0 ? (r[col.c]||'').trim() : '';
+    if (/^\d/.test(v)) c = raw.slice(0, parseInt(v)-1).filter(Boolean).length;               // "2" or "1,3"
+    else if (/^[a-d]$/i.test(v)) c = raw.slice(0, 'abcd'.indexOf(v.toLowerCase())).filter(Boolean).length;
+    else if (v) { const k = answers.findIndex(x => x.toLowerCase() === v.toLowerCase()); c = k >= 0 ? k : 0; }
+    if (c < 0 || c >= answers.length) c = 0;
+    const tv = parseInt(col.t >= 0 ? r[col.t] : '') || 20;
+    const t = [5,10,20,30,60,90].reduce((best,x) => Math.abs(x-tv) < Math.abs(best-tv) ? x : best, 20);
+    out.push({ q:text, a:answers, c, t });
+  }
+  return { questions:out.slice(0,200), skipped };
+}
+function readCSVFile(file){
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsText(file); });
+}
+function downloadTemplate(){
+  const csv = 'Question,Answer 1,Answer 2,Answer 3,Answer 4,Correct (1-4),Time (seconds)\n'
+    + '"What is the capital of France?",Paris,Madrid,Rome,Berlin,1,20\n'
+    + '"2 + 2 = ?",3,4,5,,2,10\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type:'text/csv' }));
+  a.download = 'quiz-template.csv'; a.click();
+}
+
+function h(html){ $('#app').innerHTML = html; window.scrollTo(0,0); }
+function toast(msg, kind=''){ const t=document.createElement('div'); t.className='toast '+kind; t.textContent=msg; $('#toasts').appendChild(t); setTimeout(()=>t.remove(), 3800); }
+const setText = (sel, v) => { const el=$(sel); if(el) el.textContent=v; };
+const logoHTML = () => `${esc(APP_NAME[0])}<span>${esc(APP_NAME[1])}</span>`;
+document.title = APP_NAME.join('');
+
+/* ---------------- not configured yet? ---------------- */
+const configured = !firebaseConfig.apiKey.startsWith('PASTE');
+if (!configured) {
+  $('#topbar').innerHTML = `<span class="logo">${logoHTML()}</span>`;
+  h(`<div class="card setup narrow" style="max-width:680px">
+    <div class="bigemoji">🔧</div><h1>Almost there!</h1>
+    <p>The game files are working, but they aren't connected to a database yet. Do this once (about 10 minutes):</p>
+    <ol>
+      <li>Go to <b>console.firebase.google.com</b> → <b>Add project</b>.</li>
+      <li><b>Build → Authentication → Get started</b>. Enable <b>Google</b> and <b>Anonymous</b>.</li>
+      <li>In <b>Authentication → Settings → Authorized domains</b>, add <code>${esc(location.hostname)}</code>.</li>
+      <li><b>Build → Firestore Database → Create database</b>. Then open the <b>Rules</b> tab and paste the contents of <code>firestore.rules</code>.</li>
+      <li><b>Project settings → Your apps → Web (&lt;/&gt;)</b>. Copy the <code>firebaseConfig</code> into the top of <code>index.html</code>, then upload it again.</li>
+    </ol></div>`);
+} else {
+  start();
+}
+
+function start(){
+/* ---------------- firebase ---------------- */
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let me = null;        // firebase user (Google or anonymous)
+let profile = null;   // users/{uid} doc for Google users
+let authReady = false;
+const isGoogle = () => !!(me && !me.isAnonymous);
+function explain(e){
+  const c = String(e?.code || '');
+  if (/admin-restricted-operation|operation-not-allowed/.test(c)) return 'Anonymous sign-in is turned off. In Firebase → Authentication → Sign-in method, enable "Anonymous".';
+  if (/unauthorized-domain/.test(c)) return `Add "${location.hostname}" in Firebase → Authentication → Settings → Authorized domains.`;
+  if (/permission-denied/.test(c)) return 'The database rules are blocking this. Paste firestore.rules into Firebase → Firestore Database → Rules and click Publish.';
+  if (/failed-precondition|not-found/.test(c)) return 'The Firestore database may not exist yet. Create it in Firebase → Firestore Database.';
+  if (/unavailable|deadline-exceeded/.test(c) || /offline/i.test(e?.message||'')) return 'Can\'t reach the database. Check that the Firestore Database is created, your internet works, and no ad blocker is blocking this site.';
+  return (c ? c + ': ' : '') + (e?.message || String(e));
+}
+const onErr = e => { console.error(e); toast(explain(e), 'bad'); };
+const myAvatars = () => [...AVATARS, ...ITEMS.filter(i => (profile?.owned||{})[i.id] > 0).map(i => i.e)];
+async function awardCoins(n){
+  if (!isGoogle() || !(n > 0)) return 0;
+  await updateDoc(doc(db,'users',me.uid), { coins:increment(n) });
+  if (profile) profile.coins = (profile.coins||0) + n;
+  renderTopbar(); return n;
+}
+
+onAuthStateChanged(auth, async u => {
+  me = u; profile = null;
+  if (u && !u.isAnonymous) {
+    const ref = doc(db, 'users', u.uid);
+    try {
+      const snap = await getDoc(ref);
+      if (snap.exists()) profile = snap.data();
+      else {
+        profile = { name:(u.displayName||'Player').slice(0,24), avatar:rand(AVATARS), createdAt:Date.now(),
+                    gamesPlayed:0, wins:0, totalScore:0, hosted:0, coins:50, owned:{} };   // 50 welcome coins
+        await setDoc(ref, profile);
+      }
+    } catch (e) { onErr(e); profile = { name:u.displayName||'Player', avatar:'🙂' }; }
+  }
+  renderTopbar();
+  if (!authReady) { authReady = true; route(); }
+  else if (!inGame()) route();
+});
+
+async function ensureAuth(){ if (auth.currentUser) return auth.currentUser; return (await signInAnonymously(auth)).user; }
+async function googleSignIn(){
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); return true; }
+  catch (e) {
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return false;
+    if (location.protocol === 'file:' || e.code === 'auth/operation-not-supported-in-this-environment')
+      toast('Google sign-in only works on your website (yourname.pages.dev), not on a file opened from your computer.','bad');
+    else if (e.code === 'auth/unauthorized-domain')
+      toast(`Add "${location.hostname}" in Firebase → Authentication → Settings → Authorized domains.`,'bad');
+    else toast('Sign-in failed: '+explain(e),'bad');
+    return false;
+  }
+}
+
+function renderTopbar(){
+  const right = isGoogle()
+    ? `<a class="coinpill" href="#/shop" title="Your coins">🪙 ${fmtNum(profile?.coins)}</a><a class="mebtn" href="#/profile"><span class="av">${esc(profile?.avatar||'🙂')}</span><span class="hide-sm">${esc(profile?.name||me.displayName||'Me')}</span></a>
+       <button class="btn ghost small" id="so">Sign out</button>`
+    : `<button class="btn small" id="si">Sign in<span class="hide-sm">&nbsp;with Google</span></button>`;
+  $('#topbar').innerHTML = `<a class="logo" href="#/">${logoHTML()}</a>
+    <nav class="nav"><a href="#/playhub">Play</a><a class="ns" href="#/discover">Discover</a><a class="ns" href="#/create">Create</a><a href="#/shop">Shop</a></nav><span class="spacer"></span>${right}`;
+  const si=$('#si'), so=$('#so');
+  if (si) si.onclick = googleSignIn;
+  if (so) so.onclick = () => signOut(auth).then(() => { location.hash = '#/'; });
+}
+
+function needSignIn(msg){
+  h(`<div class="card center narrow"><div class="bigemoji">🔐</div><h2>Sign in needed</h2><p class="muted">${esc(msg)}</p>
+     <button class="btn pink big" id="gsi">Sign in with Google</button></div>`);
+  $('#gsi').onclick = googleSignIn;   // auth listener re-renders this page after sign-in
+}
+
+/* ---------------- router ---------------- */
+let unsubs = [], timers = [], routeToken = 0;
+function cleanup(){ unsubs.forEach(u=>{try{u()}catch{}}); unsubs=[]; timers.forEach(clearInterval); timers=[]; }
+const aliveFn = () => { const t = routeToken; return () => t === routeToken; };
+const inGame = () => /^#\/?(play|hostgame|solo)\//.test(location.hash);
+window.addEventListener('hashchange', () => { if (authReady) route(); });
+
+function route(){
+  cleanup(); routeToken++;
+  document.body.classList.remove('ingame');
+  const [p='', a=''] = location.hash.replace(/^#\/?/, '').split('/');
+  try {
+    switch (p) {
+      case '': return home();
+      case 'join': return home(a);
+      case 'discover': return discover();
+      case 'create': return editor(null, a === 'csv');
+      case 'edit': return editor(a);
+      case 'profile': return profilePage(null);
+      case 'user': return profilePage(a);
+      case 'host': return hostSetup(a);
+      case 'hostgame': return hostGame(a);
+      case 'play': return playGame(a);
+      case 'playhub': return playHub();
+      case 'solo': return solo(a);
+      case 'shop': return shop();
+      case 'collection': return collectionPage();
+      default: return home();
+    }
+  } catch (e) { onErr(e); }
+}
+
+/* ---------------- shared UI ---------------- */
+function quizCard(q){
+  const mine = me && q.ownerId === me.uid;
+  const by = q.featured ? 'Featured' : `by <a href="#/user/${esc(q.ownerId)}">${esc(q.ownerName||'someone')}</a> · ▶ ${fmtNum(q.plays)}`;
+  return `<div class="qcard"><div class="qcover" style="background:${safeColor(q.color)}">${esc(q.cover||'🧠')}</div>
+    <div class="qbody"><h3>${esc(q.title)}</h3><p>${esc(q.description||'')}</p>
+    <div class="meta">${q.questions?.length||0} questions · ${by}${q.public===false?' · 🔒 Private':''}</div>
+    <div class="row" style="margin-top:6px"><a class="btn small" href="#/host/${esc(q.id)}">▶ Host</a><a class="btn small ghost" href="#/solo/${esc(q.id)}">🎯 Practice</a>
+    ${mine?`<a class="btn small ghost" href="#/edit/${esc(q.id)}">Edit</a>`:''}</div></div></div>`;
+}
+const featuredList = () => FEATURED.map((q,i) => ({...q, id:'f-'+i, featured:true}));
+async function loadQuiz(ref){
+  if (ref.startsWith('f-')) return featuredList()[+ref.slice(2)] || null;
+  if (ref === 'csv') { try { const t = JSON.parse(sessionStorage.getItem('csvquiz')); return t ? { ...t, id:'csv', temp:true } : null; } catch { return null; } }
+  const s = await getDoc(doc(db,'quizzes',ref));
+  return s.exists() ? {id:s.id, ...s.data()} : null;
+}
+function lbHTML(list, unit){
+  if (!list.length) return '<p class="muted">No players yet.</p>';
+  return `<ol class="lb">${list.map((p,i)=>`<li><span class="rank">${i+1}</span><span class="av">${esc(p.a)}</span>
+    <span class="nm">${esc(p.n)}</span>${p.x ? `<span class="lbx">${esc(p.x)}</span>` : ''}<b>${fmtNum(p.s)} ${esc(unit)}</b></li>`).join('')}</ol>`;
+}
+function podiumHTML(lb){
+  return `<div class="podium">${[1,0,2].map(i => lb[i] ? `<div class="pod p${i+1}"><div class="av">${esc(lb[i].a)}</div>
+    <b>${esc(lb[i].n)}</b><span>${fmtNum(lb[i].s)}</span><div class="step">${i+1}</div></div>` : '').join('')}</div>`;
+}
+
+/* ---------------- home ---------------- */
+function joinBoxHTML(pin=''){
+  const nick = profile?.name?.slice(0,16) || ls.get('nick') || '';
+  return `<div class="joinbox card">
+        <h1>Join a game</h1>
+        <input id="pin" class="pin" placeholder="Game PIN" inputmode="numeric" maxlength="6" value="${esc(pin)}" autocomplete="off">
+        <input id="nick" placeholder="Nickname" maxlength="16" value="${esc(nick)}" autocomplete="off">
+        <button class="btn big pink" id="join">Join ▶</button>
+      </div>`;
+}
+function bindJoinBox(pin=''){
+  const go = () => joinGame($('#pin').value, $('#nick').value);
+  $('#join').onclick = go;
+  $$('#pin,#nick').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+  (pin ? $('#nick') : $('#pin')).focus();
+}
+function home(pin=''){
+  h(`<section class="hero">
+      ${joinBoxHTML(pin)}
+      <div class="herotext">
+        <h2>Live quiz games with a <span>twist</span>.</h2>
+        <p>Pick a quiz from the library or make your own, host it on the big screen, and everyone joins with a PIN. Then steal gold, hack crypto, and climb the leaderboard.</p>
+        <div class="row" style="margin-top:18px"><a class="btn big" href="#/discover">🔎 Find a quiz to host</a><a class="btn big ghost" href="#/playhub">🎯 Solo practice</a><a class="btn big ghost" href="#/shop">🛒 Shop</a></div>
+      </div>
+    </section>
+    <h2 class="section">⭐ Featured quizzes</h2>
+    <div class="grid">${featuredList().map(quizCard).join('')}</div>`);
+  bindJoinBox(pin);
+}
+
+async function joinGame(pin, nick){
+  pin = pin.replace(/\s/g,''); nick = nick.trim().slice(0,16);
+  if (!/^\d{6}$/.test(pin)) return toast('The PIN has 6 digits','bad');
+  if (!nick) return toast('Pick a nickname','bad');
+  if (badName(nick)) return toast('🚫 That nickname isn\'t allowed. Please pick a friendly one!','bad');
+  ls.set('nick', nick);
+  try {
+    const u = await ensureAuth();
+    const g = await getDoc(doc(db,'games',pin));
+    if (!g.exists()) return toast('No game with that PIN','bad');
+    if (g.data().state === 'ended') return toast('That game has already ended','bad');
+    const pref = doc(db,'games',pin,'players',u.uid);
+    const ps = await getDoc(pref);
+    if (!ps.exists()) await setDoc(pref, { nickname:nick, avatar:profile?.avatar || rand(AVATARS), score:0, correct:0,
+      answeredQ:-1, answer:-1, lastOk:false, lastPts:0, mult:1, shield:false, lives:3, joinedAt:Date.now(), expireAt:expiry() });
+    else await updateDoc(pref, { nickname:nick });
+    location.hash = '#/play/' + pin;
+  } catch (e) { onErr(e); }
+}
+
+/* ---------------- discover ---------------- */
+async function discover(){
+  const alive = aliveFn();
+  h(`<div class="pagehead"><h1>Discover quizzes</h1><input id="search" placeholder="🔎 Search title, topic or creator…"></div>
+     <h2 class="section">⭐ Featured</h2><div class="grid" id="feat"></div>
+     <h2 class="section">🌍 Community quizzes</h2><div class="grid" id="pub"><p class="muted-l">Loading…</p></div>`);
+  let list = null;
+  const draw = () => {
+    const s = $('#search').value.trim().toLowerCase();
+    const m = q => !s || [q.title, q.description, q.ownerName, (q.tags||[]).join(' ')].join(' ').toLowerCase().includes(s);
+    $('#feat').innerHTML = featuredList().filter(m).map(quizCard).join('') || '<p class="muted-l">No matches.</p>';
+    if (list) $('#pub').innerHTML = list.filter(m).map(quizCard).join('') ||
+      `<p class="muted-l">${list.length ? 'No matches.' : 'No community quizzes yet. <a href="#/create">Make the first one!</a>'}</p>`;
+  };
+  $('#search').oninput = draw; draw();
+  try {
+    const snap = await getDocs(query(collection(db,'quizzes'), where('public','==',true), limit(300)));
+    if (!alive()) return;
+    list = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (b.plays||0)-(a.plays||0));
+    draw();
+  } catch (e) { if (alive()) $('#pub').innerHTML = '<p class="muted-l">Could not load community quizzes.</p>'; onErr(e); }
+}
+
+/* ---------------- quiz editor ---------------- */
+const blankQ = () => ({ q:'', a:['','','',''], c:0, t:20 });
+async function editor(id, fromCsv=false){
+  if (!isGoogle()) return needSignIn('Sign in with Google to create and save your own quizzes.');
+  const alive = aliveFn();
+  let quiz = { title:'', description:'', tagsStr:'', public:true, cover:'🧠', color:QCOLORS[0], questions:[blankQ()] };
+  const toEdit = q => ({ q:q.q, a:[...q.a,'','','',''].slice(0,4), c:q.c, t:q.t||20 });
+  if (fromCsv) { try { const t = JSON.parse(sessionStorage.getItem('csvquiz')); if (t) { quiz.title = t.title; quiz.questions = t.questions.map(toEdit); } } catch {} }
+  if (id) {
+    try {
+      const s = await getDoc(doc(db,'quizzes',id));
+      if (!alive()) return;
+      if (!s.exists() || s.data().ownerId !== me.uid) return h(`<div class="card narrow center"><h2>Quiz not found</h2><a class="btn" href="#/profile">My quizzes</a></div>`);
+      const d = s.data();
+      quiz = { ...d, tagsStr:(d.tags||[]).join(', '),
+               questions:d.questions.map(q => ({ q:q.q, a:[...q.a,'','','',''].slice(0,4), c:q.c, t:q.t||20 })) };
+    } catch (e) { return onErr(e); }
+  }
+  const qHTML = (q,i) => `<div class="card qedit" data-i="${i}">
+    <div class="qhead"><b>Question ${i+1}</b><span class="spacer"></span>
+      <select data-f="t" title="Time limit">${[5,10,20,30,60,90].map(s=>`<option value="${s}" ${s==q.t?'selected':''}>⏱ ${s}s</option>`).join('')}</select>
+      <button class="icon" data-act="up" title="Move up">↑</button><button class="icon" data-act="down" title="Move down">↓</button>
+      <button class="icon" data-act="dup" title="Duplicate">⧉</button><button class="icon" data-act="del" title="Delete">🗑</button></div>
+    <textarea data-f="q" rows="2" maxlength="300" placeholder="Type your question…">${esc(q.q)}</textarea>
+    <div class="ansedit">${q.a.map((a,j)=>`<div class="ansin c${j}">
+      <input type="radio" name="c${i}" data-f="c" value="${j}" ${q.c===j?'checked':''} title="Mark as the correct answer">
+      <span class="shape">${SHAPES[j]}</span>
+      <input type="text" data-f="a" data-j="${j}" value="${esc(a)}" maxlength="120" placeholder="Answer ${j+1}${j>1?' (optional)':''}"></div>`).join('')}</div>
+    <p class="hint">Select the circle next to the correct answer.</p></div>`;
+
+  h(`<div class="pagehead"><h1>${id?'Edit quiz':'Create a quiz'}</h1>
+      <div class="row"><a class="btn ghost" href="#/profile">Cancel</a>${id?'<button class="btn ghost" id="del">🗑 Delete</button>':''}
+      <button class="btn" id="save">💾 Save quiz</button></div></div>
+    <div class="card"><div class="metagrid">
+      <div><label>Title</label><input id="t" maxlength="80" value="${esc(quiz.title)}" placeholder="e.g. World Capitals"></div>
+      <div><label>Tags (comma separated)</label><input id="tags" maxlength="120" value="${esc(quiz.tagsStr)}" placeholder="geography, europe"></div>
+      <div class="full"><label>Description</label><textarea id="d" rows="2" maxlength="300" placeholder="What is this quiz about?">${esc(quiz.description)}</textarea></div>
+      <div><label>Cover</label><div class="pick" id="covers">${COVERS.map(c=>`<button data-v="${c}" class="${c===quiz.cover?'on':''}">${c}</button>`).join('')}</div></div>
+      <div><label>Color</label><div class="pick" id="colors">${QCOLORS.map(c=>`<button data-v="${c}" class="${c===quiz.color?'on':''}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="full"><label class="check"><input type="checkbox" id="pub" ${quiz.public?'checked':''}> 🌍 Public: anyone can find and host this quiz</label></div>
+    </div></div>
+    <div id="qs"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost big" id="addq" style="flex:1">＋ Add question</button>
+      <label class="btn ghost big" style="margin:0">📄 Import CSV<input type="file" id="csvin" accept=".csv,.txt,text/csv" hidden></label>
+      <button class="btn ghost" id="tpl" title="Download an example file">⬇ CSV template</button></div>
+    <p class="muted-l" style="font-size:.9rem">CSV columns: Question, Answer 1, Answer 2, Answer 3, Answer 4, Correct (1-4), Time. Blooket CSV templates work too. You can make one in Excel or Google Sheets (File → Download → CSV).</p>`);
+
+  const qs = $('#qs');
+  const drawQs = () => { qs.innerHTML = quiz.questions.map(qHTML).join(''); };
+  drawQs();
+  $('#t').oninput = e => quiz.title = e.target.value;
+  $('#d').oninput = e => quiz.description = e.target.value;
+  $('#tags').oninput = e => quiz.tagsStr = e.target.value;
+  $('#pub').onchange = e => quiz.public = e.target.checked;
+  const picker = (sel, key) => $(sel).onclick = e => { const b=e.target.closest('button'); if(!b) return; quiz[key]=b.dataset.v; $$(sel+' button').forEach(x=>x.classList.toggle('on', x===b)); };
+  picker('#covers','cover'); picker('#colors','color');
+  qs.addEventListener('input', e => { const el=e.target, box=el.closest('.qedit'); if(!box) return; const q=quiz.questions[+box.dataset.i];
+    if (el.dataset.f==='q') q.q=el.value; else if (el.dataset.f==='a') q.a[+el.dataset.j]=el.value; });
+  qs.addEventListener('change', e => { const el=e.target, box=el.closest('.qedit'); if(!box) return; const q=quiz.questions[+box.dataset.i];
+    if (el.dataset.f==='t') q.t=+el.value; else if (el.dataset.f==='c') q.c=+el.value; });
+  qs.addEventListener('click', e => { const b=e.target.closest('[data-act]'); if(!b) return; const i=+b.closest('.qedit').dataset.i, Q=quiz.questions;
+    if (b.dataset.act==='up' && i>0) [Q[i-1],Q[i]]=[Q[i],Q[i-1]];
+    if (b.dataset.act==='down' && i<Q.length-1) [Q[i+1],Q[i]]=[Q[i],Q[i+1]];
+    if (b.dataset.act==='dup') Q.splice(i+1,0,structuredClone(Q[i]));
+    if (b.dataset.act==='del') { if (Q.length>1) Q.splice(i,1); else return toast('A quiz needs at least one question'); }
+    drawQs(); });
+  $('#addq').onclick = () => { quiz.questions.push(blankQ()); drawQs(); qs.lastElementChild.querySelector('textarea').focus(); };
+  $('#tpl').onclick = downloadTemplate;
+  $('#csvin').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const { questions, skipped } = csvToQuestions(parseCSV(await readCSVFile(f)));
+      if (!questions.length) return toast('No questions found in that file. Check the columns (see the template).','bad');
+      const empty = quiz.questions.length === 1 && !quiz.questions[0].q.trim();
+      quiz.questions = [...(empty ? [] : quiz.questions), ...questions.map(toEdit)].slice(0,200);
+      if (!quiz.title.trim()) { quiz.title = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g,' ').slice(0,80); $('#t').value = quiz.title; }
+      drawQs(); toast(`Imported ${questions.length} questions${skipped ? ` (${skipped} rows skipped)` : ''}`,'ok');
+    } catch (err) { toast('Could not read that file','bad'); }
+  };
+
+  $('#save').onclick = async () => {
+    const title = quiz.title.trim();
+    if (!title) return toast('Give your quiz a title','bad');
+    if (badText(title) || badText(quiz.description) || badText(quiz.tagsStr)) return toast('🚫 The title, description or tags have a word that isn\'t allowed','bad');
+    const out = [];
+    for (const [i,q] of quiz.questions.entries()) {
+      const text = q.q.trim(), answers = []; let c = -1;
+      q.a.forEach((a,j) => { a=a.trim(); if (a) { if (j===q.c) c=answers.length; answers.push(a); } });
+      if (!text) return toast(`Question ${i+1} has no text`,'bad');
+      if (answers.length < 2) return toast(`Question ${i+1} needs at least 2 answers`,'bad');
+      if (c < 0) return toast(`Question ${i+1}: the answer marked correct is empty`,'bad');
+      if (badText(text) || answers.some(x => badText(x))) return toast(`🚫 Question ${i+1} has a word that isn't allowed`,'bad');
+      out.push({ q:text, a:answers, c, t:q.t });
+    }
+    const data = { title, description:quiz.description.trim(),
+      tags:quiz.tagsStr.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean).slice(0,8),
+      public:quiz.public, cover:quiz.cover, color:quiz.color, questions:out,
+      ownerId:me.uid, ownerName:profile?.name || me.displayName || 'Player', updatedAt:Date.now() };
+    $('#save').disabled = true;
+    try {
+      if (id) await updateDoc(doc(db,'quizzes',id), data);
+      else await addDoc(collection(db,'quizzes'), { ...data, createdAt:Date.now(), plays:0 });
+      toast('Quiz saved! 🎉','ok'); location.hash = '#/profile';
+    } catch (e) { onErr(e); const b=$('#save'); if (b) b.disabled = false; }
+  };
+  const del = $('#del');
+  if (del) del.onclick = async () => {
+    if (!confirm('Delete this quiz for good?')) return;
+    try { await deleteDoc(doc(db,'quizzes',id)); toast('Quiz deleted'); location.hash='#/profile'; } catch (e) { onErr(e); }
+  };
+}
+
+/* ---------------- profiles ---------------- */
+async function profilePage(uid){
+  const own = !uid || (me && uid === me.uid);
+  if (own && !isGoogle()) return needSignIn('Sign in with Google to get a profile, save quizzes and track your stats.');
+  uid = uid || me.uid;
+  const alive = aliveFn();
+  h('<p class="muted-l">Loading…</p>');
+  try {
+    const s = await getDoc(doc(db,'users',uid));
+    if (!alive()) return;
+    if (!s.exists()) return h(`<div class="card narrow center"><h2>Player not found</h2><a class="btn" href="#/">Home</a></div>`);
+    const u = s.data();
+    const q = own ? query(collection(db,'quizzes'), where('ownerId','==',uid))
+                  : query(collection(db,'quizzes'), where('ownerId','==',uid), where('public','==',true));
+    const qsnap = await getDocs(q);
+    if (!alive()) return;
+    const quizzes = qsnap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+    h(`<div class="card"><div class="profhead"><div class="bigemoji">${esc(u.avatar)}</div>
+        <div style="flex:1"><h1>${esc(u.name)}</h1><p class="muted">Playing since ${new Date(u.createdAt||Date.now()).toLocaleDateString()}</p></div>
+        ${own?'<button class="btn ghost" id="editp">✏️ Edit profile</button>':''}</div>
+        <div id="pedit" hidden style="margin-top:16px">
+          <label>Display name</label><input id="pname" maxlength="24" value="${esc(u.name)}">
+          <label style="margin-top:12px">Avatar</label><div class="pick" id="pav">${myAvatars().map(a=>`<button data-v="${a}" class="${a===u.avatar?'on':''}">${a}</button>`).join('')}</div>
+          <p class="hint">Get more avatars from packs in the <a href="#/shop">Shop</a>.</p>
+          <button class="btn" id="psave" style="margin-top:14px">Save</button></div>
+        <div class="stats">
+          <div class="stat"><b>${fmtNum(u.gamesPlayed)}</b><span>Games played</span></div>
+          <div class="stat"><b>${fmtNum(u.wins)}</b><span>Wins 🏆</span></div>
+          <div class="stat"><b>${fmtNum(u.totalScore)}</b><span>Points earned</span></div>
+          <div class="stat"><b>${fmtNum(u.hosted)}</b><span>Games hosted</span></div>
+          <div class="stat"><b>${quizzes.length}</b><span>Quizzes made</span></div>
+          <div class="stat"><b>${Object.values(u.owned||{}).filter(n=>n>0).length}/${ITEMS.length}</b><span>Avatars collected</span></div>
+          ${own?`<div class="stat"><b>🪙 ${fmtNum(u.coins)}</b><span>Coins</span></div>`:''}
+        </div></div>
+      <div class="pagehead section"><h2>${own?'My quizzes':'Quizzes by '+esc(u.name)}</h2>${own?'<a class="btn" href="#/create">＋ New quiz</a>':''}</div>
+      <div class="grid">${quizzes.map(quizCard).join('') || `<p class="muted-l">${own?'You haven\'t made any quizzes yet.':'No public quizzes yet.'}</p>`}</div>`);
+    if (own) {
+      let av = u.avatar;
+      $('#editp').onclick = () => { $('#pedit').hidden = !$('#pedit').hidden; };
+      $('#pav').onclick = e => { const b=e.target.closest('button'); if(!b) return; av=b.dataset.v; $$('#pav button').forEach(x=>x.classList.toggle('on',x===b)); };
+      $('#psave').onclick = async () => {
+        const name = $('#pname').value.trim().slice(0,24);
+        if (!name) return toast('Name can\'t be empty','bad');
+        if (badName(name)) return toast('🚫 That name isn\'t allowed. Please pick a friendly one!','bad');
+        try {
+          await updateDoc(doc(db,'users',uid), { name, avatar:av });
+          profile = { ...profile, name, avatar:av };
+          await Promise.all(quizzes.filter(q=>q.ownerName!==name).map(q => updateDoc(doc(db,'quizzes',q.id), { ownerName:name })));
+          toast('Profile saved','ok'); renderTopbar(); route();
+        } catch (e) { onErr(e); }
+      };
+    }
+  } catch (e) { onErr(e); }
+}
+
+/* ---------------- host: setup ---------------- */
+async function hostSetup(ref){
+  if (!isGoogle()) return needSignIn('Sign in with Google to host games. Players don\'t need an account; they just use the PIN.');
+  const alive = aliveFn();
+  let quiz;
+  try { quiz = await loadQuiz(ref); } catch (e) { return onErr(e); }
+  if (!alive()) return;
+  if (!quiz) return h(`<div class="card narrow center"><h2>Quiz not found</h2><a class="btn" href="#/discover">Browse quizzes</a></div>`);
+  let sel = ls.get('lastMode') || 'classic';
+  h(`<div class="pagehead"><div><p class="muted-l" style="margin:0">Hosting</p><h1>${esc(quiz.cover||'🧠')} ${esc(quiz.title)}</h1>
+       <p class="muted-l" style="margin:0">${quiz.questions.length} questions</p></div></div>
+     <h2 class="section">Choose a game mode</h2>
+     <div class="modes">${MODES.map(m=>`<button class="mode ${m.id===sel?'on':''}" data-m="${m.id}"><div class="micon">${m.icon}</div>
+       <h3>${m.name}</h3><p>${m.desc}</p><span class="tag">${m.pace}</span></button>`).join('')}</div>
+     <div class="card settings">
+       <div id="durwrap"><label>Game length</label><select id="dur">${[3,5,7,10,15,20].map(n=>`<option value="${n}" ${n===7?'selected':''}>${n} minutes</option>`).join('')}</select></div>
+       <div id="goalwrap"><label>Finish line</label><select id="goal">${[10,15,20,30].map(n=>`<option value="${n}" ${n===15?'selected':''}>${n} right answers</option>`).join('')}</select></div>
+       <label class="check"><input type="checkbox" id="shuf" checked> Shuffle questions and answers</label>
+       <span class="spacer"></span><button class="btn big pink" id="go">Create game ▶</button></div>`);
+  const sync = () => { $$('.mode').forEach(b=>b.classList.toggle('on', b.dataset.m===sel)); $('#durwrap').style.display = sel==='classic' ? 'none' : ''; $('#goalwrap').style.display = sel==='race' ? '' : 'none'; };
+  $$('.mode').forEach(b => b.onclick = () => { sel=b.dataset.m; ls.set('lastMode',sel); sync(); });
+  sync();
+  $('#go').onclick = async () => {
+    $('#go').disabled = true;
+    try {
+      let pin;
+      for (let k=0; k<10; k++) { pin = String(100000 + Math.floor(Math.random()*900000)); if (!(await getDoc(doc(db,'games',pin))).exists()) break; }
+      const questions = $('#shuf').checked ? shuffle(quiz.questions).map(shuffleAnswers) : quiz.questions;
+      await setDoc(doc(db,'games',pin), { hostId:me.uid, hostName:profile?.name||'Host', quizId:quiz.id, quizTitle:quiz.title,
+        cover:quiz.cover||'🧠', mode:sel, questions, state:'lobby', currentQ:-1, qStartedAt:0, endsAt:0,
+        duration:(+$('#dur').value)*60000, goal:+$('#goal').value, lb:[], createdAt:Date.now(), expireAt:expiry() });
+      if (!quiz.featured && !quiz.temp) updateDoc(doc(db,'quizzes',quiz.id), { plays:increment(1) }).catch(()=>{});
+      updateDoc(doc(db,'users',me.uid), { hosted:increment(1) }).catch(()=>{});
+      location.hash = '#/hostgame/' + pin;
+    } catch (e) { onErr(e); const b=$('#go'); if (b) b.disabled=false; }
+  };
+}
+
+/* ---------------- host: running game ---------------- */
+function evText(e){
+  const f=e.fromName, t=e.toName, n=fmtNum(e.amt);
+  return ({ steal:`💰 ${f} stole ${n} gold from ${t}`, swap:`🔄 ${f} swapped gold with ${t}`, hack:`💻 ${f} hacked ${t} for ${n} crypto`,
+            hackfail:`🔒 ${f} failed to hack ${t}`, blocked:`🛡️ ${t}'s shield blocked ${f}`,
+            banana:`🍌 ${f} slipped ${t} back ${n}`, fireball:`🔥 ${f} hit ${t} with a fireball`, shark:`🦈 ${f}'s shark stole ${n} kg from ${t}` })[e.type] || '';
+}
+
+function hostGame(pin){
+  if (!isGoogle()) return needSignIn('Sign in with the Google account that created this game.');
+  const gref = doc(db,'games',pin), pcol = collection(db,'games',pin,'players');
+  let game=null, players=[], events=[], lastKey='', busy=false, lastLb='', lastLbAt=0;
+  const mode = () => modeOf(game.mode);
+  const lives = p => Math.max(0, p.lives ?? 3);
+  const lbData = () => players.map(p => ({ id:p.id, n:p.nickname, a:p.avatar, s:Math.round(p.score||0),
+      ...(game?.mode === 'survival' ? { x: lives(p) ? '❤️'.repeat(lives(p)) : '💀 out', alive: lives(p) > 0 } : {}) }))
+    .sort((a,b) => (game?.mode === 'survival' ? (b.alive - a.alive) : 0) || b.s - a.s);
+  const trackHTML = lb => `<div class="track">${lb.map(p => `<div class="lane"><span class="nm">${esc(p.n)}</span>
+      <div class="road"><span class="car" style="left:${Math.max(4, Math.min(96, p.s/(game.goal||15)*100))}%">${esc(p.a)}</span><span class="finish">🏁</span></div>
+      <b>${p.s}/${game.goal||15}</b></div>`).join('') || '<p class="muted">No racers yet.</p>'}</div>`;
+  const answered = () => players.filter(p => p.answeredQ === game.currentQ).length;
+  const update = data => updateDoc(gref, data).catch(e => { busy=false; onErr(e); });
+  h('<p class="muted-l">Loading game…</p>');
+
+  unsubs.push(onSnapshot(gref, s => {
+    if (!s.exists()) { h(`<div class="card narrow center"><h2>This game no longer exists</h2><a class="btn" href="#/discover">Host another</a></div>`); game=null; return; }
+    game = s.data(); busy = false;
+    if (game.hostId !== me.uid) { h(`<div class="card narrow center"><h2>Only the host can open this screen</h2><a class="btn" href="#/join/${esc(pin)}">Join as a player instead</a></div>`); game=null; return; }
+    draw();
+  }, onErr));
+  unsubs.push(onSnapshot(pcol, s => { players = s.docs.map(d=>({id:d.id, ...d.data()})); if (game) partial(); }, onErr));
+  unsubs.push(onSnapshot(query(collection(db,'games',pin,'events'), orderBy('at','desc'), limit(12)), s => {
+    events = s.docs.map(d=>d.data()); const f=$('#feed');
+    if (f) f.innerHTML = events.map(e=>`<div>${esc(evText(e))}</div>`).join('') || '<p class="muted">Steals, hacks and attacks will show up here.</p>';
+  }, onErr));
+  timers.push(setInterval(tick, 250));
+
+  function draw(){ const key = game.state+':'+game.currentQ; if (key !== lastKey) { lastKey = key; full(); } partial(); }
+
+  function full(){
+    const m = mode(), q = game.questions[game.currentQ], n = game.questions.length;
+    if (game.state === 'lobby') {
+      const link = `${location.origin}${location.pathname}#/join/${pin}`;
+      h(`<div class="card joininfo"><div><p>Go to <b>${esc(location.host)}</b> and enter the PIN</p>
+           <p class="muted" style="font-size:1rem">or share: <a href="${esc(link)}" target="_blank">${esc(link)}</a></p></div>
+           <div class="pinbox"><span>Game PIN</span><b>${pin.slice(0,3)} ${pin.slice(3)}</b></div></div>
+         <div class="lobbyhead"><h2>${esc(game.cover)} ${esc(game.quizTitle)} <span class="tag">${m.icon} ${m.name}</span></h2>
+           <div class="row"><span id="pcount" class="tag"></span><button class="btn ghost" id="cancel">Cancel</button>
+           <button class="btn big pink" id="start" disabled>Start ▶</button></div></div>
+         <div id="plist" class="plist"></div><p class="muted-l" style="margin-top:14px;font-size:.9rem">Tip: click a player to remove them.</p>`);
+      $('#start').onclick = () => { busy = true; game.mode === 'classic'
+        ? update({ state:'question', currentQ:0, qStartedAt:Date.now() })
+        : update({ state:'playing', endsAt:Date.now()+game.duration, lb:lbData() }); };
+      $('#cancel').onclick = async () => { if (!confirm('Cancel this game?')) return; await deleteDoc(gref).catch(onErr); location.hash = '#/discover'; };
+      $('#plist').onclick = e => { const b=e.target.closest('[data-kick]'); if (b) deleteDoc(doc(db,'games',pin,'players',b.dataset.kick)).catch(onErr); };
+    }
+    else if (game.state === 'question') {
+      h(`<div class="hqtop"><span class="tag">Question ${game.currentQ+1} / ${n}</span><span class="tag" id="acount"></span>
+           <span class="spacer"></span><button class="btn ghost small" id="skip">Skip ⏭</button></div>
+         <div class="timerbar"><div id="tbar"></div></div>
+         <div class="card qtext">${esc(q.q)}<div class="timer" id="timer">${q.t}</div></div>
+         <div class="answers">${q.a.map((a,j)=>`<div class="ans c${j}"><span class="shape">${SHAPES[j]}</span>${esc(a)}</div>`).join('')}</div>`);
+      $('#skip').onclick = () => { busy=true; update({ state:'reveal', lb:lbData() }); };
+    }
+    else if (game.state === 'reveal') renderReveal();
+    else if (game.state === 'playing') {
+      h(`<div class="hqtop"><h2 style="margin:0">${m.icon} ${m.name} · ${esc(game.quizTitle)}</h2><span class="spacer"></span>
+           <div class="bigtimer" id="timer"></div><button class="btn pink" id="endnow">End game</button></div>
+         <div class="split"><div class="card"><h3>${game.mode==='race' ? '🏎️ Race track' : '🏆 Leaderboard'}</h3><div id="lb"></div></div>
+           <div class="card"><h3>📡 Live feed</h3><div id="feed" class="feed"></div></div></div>`);
+      $('#endnow').onclick = () => { if (confirm('End the game now?')) { busy=true; update({ state:'ended', lb:lbData() }); } };
+      $('#feed').innerHTML = events.map(e=>`<div>${esc(evText(e))}</div>`).join('') || '<p class="muted">Steals, hacks and attacks will show up here.</p>';
+    }
+    else if (game.state === 'ended') renderEnded();
+  }
+
+  function renderReveal(){
+    const q = game.questions[game.currentQ], last = game.currentQ+1 >= game.questions.length;
+    const counts = q.a.map((_,j) => players.filter(p => p.answeredQ===game.currentQ && p.answer===j).length);
+    h(`<div class="hqtop"><span class="tag">Question ${game.currentQ+1} / ${game.questions.length}</span><span class="spacer"></span>
+         <button class="btn big pink" id="next">${last?'🏁 Final results':'Next question ▶'}</button></div>
+       <div class="card qtext">${esc(q.q)}</div>
+       <div class="answers">${q.a.map((a,j)=>`<div class="ans c${j} ${j===q.c?'right':'dim'}"><span class="shape">${j===q.c?'✓':SHAPES[j]}</span>${esc(a)}<b class="cnt">${counts[j]}</b></div>`).join('')}</div>
+       <h2 class="section">🏆 Top 5</h2><div class="card">${lbHTML(lbData().slice(0,5), 'pts')}</div>`);
+    $('#next').onclick = () => { busy=true; last ? update({ state:'ended', lb:lbData() })
+      : update({ state:'question', currentQ:game.currentQ+1, qStartedAt:Date.now() }); };
+  }
+  function renderEnded(){
+    const lb = lbData();
+    h(`<div class="center"><h1>🏁 Final results</h1><p class="muted-l">${esc(game.quizTitle)} · ${mode().name}</p></div>
+       ${podiumHTML(lb)}<div class="card" style="max-width:640px;margin:0 auto">${lbHTML(lb, mode().unit)}</div>
+       <div class="row" style="justify-content:center;margin-top:20px"><a class="btn big" href="#/host/${esc(game.quizId)}">🔁 Host again</a>
+       <a class="btn big ghost" href="#/discover">Pick another quiz</a></div>`);
+  }
+
+  function partial(){
+    if (game.state === 'lobby') {
+      const el = $('#plist'); if (!el) return;
+      el.innerHTML = players.map(p=>`<button class="chip" data-kick="${esc(p.id)}" title="Remove">${esc(p.avatar)} ${esc(p.nickname)}</button>`).join('')
+        || '<p class="muted-l">Waiting for players to join…</p>';
+      setText('#pcount', `👥 ${players.length}`);
+      const st = $('#start'); if (st) st.disabled = !players.length;
+    }
+    if (game.state === 'question') setText('#acount', `✋ ${answered()} / ${players.length} answered`);
+    if (game.state === 'reveal' || game.state === 'ended') full();
+    if (game.state === 'playing') { const el=$('#lb'); if (el) el.innerHTML = game.mode === 'race' ? trackHTML(lbData()) : lbHTML(lbData(), mode().unit); }
+  }
+
+  function tick(){
+    if (!game || busy) return;
+    const now = Date.now();
+    if (game.state === 'question') {
+      const q = game.questions[game.currentQ], left = Math.max(0, game.qStartedAt + q.t*1000 - now);
+      setText('#timer', Math.ceil(left/1000));
+      const bar = $('#tbar'); if (bar) bar.style.width = (left/(q.t*1000)*100)+'%';
+      if (left <= 0 || (players.length && answered() >= players.length)) { busy=true; update({ state:'reveal', lb:lbData() }); }
+    }
+    if (game.state === 'playing') {
+      const left = Math.max(0, game.endsAt - now);
+      setText('#timer', '⏱ ' + fmtTime(left));
+      const finished = game.mode === 'race' && players.some(p => (p.score||0) >= (game.goal||15));
+      const alive = players.filter(p => lives(p) > 0).length;
+      const lastStanding = game.mode === 'survival' && players.length && (players.length >= 2 ? alive <= 1 : alive === 0);
+      if (left <= 0 || finished || lastStanding) { busy=true; update({ state:'ended', lb:lbData() }); }
+      else if (now - lastLbAt > 3000) {
+        lastLbAt = now; const lb = lbData(), js = JSON.stringify(lb);
+        if (js !== lastLb) { lastLb = js; updateDoc(gref, { lb }).catch(()=>{}); }
+      }
+    }
+  }
+}
+
+/* ---------------- player ---------------- */
+const CHEST_TABLE = [
+  [40, () => ({k:'gain', amt:rand([10,15,20,25,30,40,50,60,75,100])})],
+  [4,  () => ({k:'gain', amt:250, jackpot:true})],
+  [12, () => ({k:'mult', x:2})],
+  [4,  () => ({k:'mult', x:3})],
+  [8,  () => ({k:'lose', p:.25})],
+  [4,  () => ({k:'lose', p:.5})],
+  [15, () => ({k:'steal', p:rand([.1,.15,.2,.25])})],
+  [7,  () => ({k:'swap'})],
+  [6,  () => ({k:'none'})],
+];
+const HACK_TABLE = [
+  [52, () => ({k:'gain', amt:rand([5,10,15,20,25,40,50,75])})],
+  [20, () => ({k:'hack'})],
+  [12, () => ({k:'upgrade'})],
+  [9,  () => ({k:'shield'})],
+  [7,  () => ({k:'mult', x:2})],
+];
+const RACE_TABLE = [
+  [30, () => ({k:'turbo', n:2})], [8, () => ({k:'turbo', n:3})], [27, () => ({k:'banana'})],
+  [15, () => ({k:'shield'})], [12, () => ({k:'oops'})], [8, () => ({k:'none'})],
+];
+const SURVIVAL_TABLE = [ [30, () => ({k:'life'})], [35, () => ({k:'fireball'})], [20, () => ({k:'bonus', n:50})], [15, () => ({k:'shield'})] ];
+const FISH = [ // [weight, icon, name, min kg, max kg]
+  [18,'🥾','Old boot',0,0], [30,'🐟','Sardine',1,4], [20,'🐠','Tropical fish',3,8], [12,'🐡','Pufferfish',5,12],
+  [7,'🦑','Squid',10,25], [4,'🦞','Lobster',15,30], [3,'🦈','Shark',40,90], [1,'🐋','Golden whale',200,200] ];
+const FISH_TABLE = [
+  ...FISH.map(([w,icon,name,lo,hi]) => [w, () => ({k:'fish', icon, name, kg:lo + Math.floor(Math.random()*(hi-lo+1))})]),
+  [9, () => ({k:'rod'})], [7, () => ({k:'thief'})], [5, () => ({k:'whirl'})] ];
+function raceLabel(o){ return ({ turbo:['🚀','+'+o.n,'turbo boost'], banana:['🍌','Banana peel','push a rival back 2'], shield:['🛡️','Shield','blocks the next banana'],
+  oops:['🛢️','Oil slick','you slide back 1'], none:['💨','Nothing','empty box'] })[o.k]; }
+function survLabel(o){ return ({ life:['❤️','+1 life','up to 5'], fireball:['🔥','Fireball','a rival loses a life'], bonus:['💯','+50','bonus points'],
+  shield:['🛡️','Shield','blocks the next fireball'] })[o.k]; }
+function fishLabel(o, lvl){
+  const boost = kg => Math.round(kg * (1 + 0.5*(lvl-1)));
+  if (o.k === 'fish') return [o.icon, o.kg ? '+' + boost(o.kg) + ' kg' : '0 kg', o.name];
+  return ({ rod:['🎣','Better rod',`level ${lvl} → ${lvl+1}`], thief:['🦈','Shark thief','steal 15% from a rival'], whirl:['🌀','Whirlpool','you lose 20%'] })[o.k];
+}
+function chestLabel(o){
+  switch (o.k) {
+    case 'gain': return o.jackpot ? ['💎','+250','Jackpot!'] : ['🪙','+'+o.amt,'gold'];
+    case 'mult': return ['✨','×'+o.x,'your gold'];
+    case 'lose': return ['💸','−'+pct(o.p),'of your gold'];
+    case 'steal': return ['🦹','Steal '+pct(o.p),'from a player'];
+    case 'swap': return ['🔄','Swap','gold with a player'];
+    default: return ['💨','Nothing','empty chest'];
+  }
+}
+function hackLabel(o, mult, shield){
+  switch (o.k) {
+    case 'gain': return ['💾','+'+o.amt*mult,'crypto'];
+    case 'hack': return ['💻','Hack','steal from a player'];
+    case 'upgrade': return ['⛏️','Upgrade miner',`rewards ×${mult} → ×${mult+1}`];
+    case 'shield': return ['🛡️','Firewall', shield ? 'already active' : 'blocks the next hack'];
+    case 'mult': return ['🚀','×2','your crypto'];
+  }
+}
+function victimText(e){
+  const f = e.fromName;
+  return ({ steal:`💰 ${f} stole ${fmtNum(e.amt)} gold from you!`, swap:`🔄 ${f} swapped gold with you!`,
+            hack:`💻 ${f} hacked you and took ${fmtNum(e.amt)} crypto!`, hackfail:`🔒 ${f} tried to hack you but guessed wrong!`,
+            blocked:`🛡️ Your shield blocked ${f}'s attack! (It's used up now.)`,
+            banana:`🍌 ${f} threw a banana peel. You slid back ${e.amt}!`, fireball:`🔥 ${f} hit you with a fireball! −1 life`,
+            shark:`🦈 ${f}'s shark stole ${fmtNum(e.amt)} kg of your fish!` })[e.type] || '';
+}
+
+async function playGame(pin){
+  document.body.classList.add('ingame');
+  const alive = aliveFn();
+  h(`<div class="pwrap"><div class="phud" id="hud"></div><div id="pv" class="pview"><p class="center muted-l">Connecting…</p></div></div>`);
+  // #app has padding; make the player view edge to edge
+  $('#app').style.padding = '0'; $('#app').style.maxWidth = 'none';
+  unsubs.push(() => { $('#app').style.padding=''; $('#app').style.maxWidth=''; });
+  const pvMsg = html => { const el=$('#pv'); if (el) el.innerHTML = html; };
+  const fail = (e, step) => { console.error(step, e); if (!alive()) return;
+    pvMsg(`<div class="pmsg"><div class="bigemoji">⚠️</div><h2>Couldn't connect</h2><p>${esc(explain(e))}</p>
+      <p class="muted-l"><code>${esc(step)}: ${esc(e?.code || e?.message || e)}</code></p>
+      <div class="row" style="justify-content:center"><button class="btn big" onclick="location.reload()">Try again</button><a class="btn big ghost" href="#/">Home</a></div></div>`); };
+  pvMsg('<p class="center muted-l">Signing in…</p>');
+  let u; try { u = await ensureAuth(); } catch (e) { return fail(e, 'Sign-in'); }
+  if (!alive()) return;
+  pvMsg('<p class="center muted-l">Loading the game…</p>');
+  const uid = u.uid;
+  const watchdog = setTimeout(() => { if (alive() && (!game || !mine)) fail({ code:'unavailable', message:'No answer from the database after 12 seconds' }, game ? 'Loading your player' : 'Loading the game'); }, 12000);
+  unsubs.push(() => clearTimeout(watchdog));
+  const gref = doc(db,'games',pin), pref = doc(db,'games',pin,'players',uid);
+  let game=null, mine=null, hadMe=false, lastKey='', firstEv=true;
+  const L = { answeredQ:-1, shownAt:0, order:[], loopOn:false, statsDone:false, over:false };
+  const unit = () => game ? modeOf(game.mode).unit : '';
+  const setPV = html => { const el=$('#pv'); if (el) el.innerHTML = html; return el; };
+  const okToGo = () => alive() && game && game.state === 'playing' && !L.over;
+  const cont = () => { if (okToGo()) nextQ(); };
+  const rankOf = () => { const i = (game?.lb||[]).findIndex(x=>x.id===uid); return i>=0 ? i+1 : '–'; };
+
+  unsubs.push(onSnapshot(pref, s => {
+    if (!s.exists()) {
+      if (hadMe) { setPV(`<div class="pmsg"><div class="bigemoji">🚪</div><h2>You were removed from the game</h2><a class="btn big" href="#/">Home</a></div>`); game=null; cleanup(); }
+      else location.hash = '#/join/' + pin;
+      return;
+    }
+    const firstMine = !mine; hadMe = true; mine = s.data(); hud();
+    if (game?.mode === 'survival' && game.state === 'playing' && (mine.lives ?? 3) <= 0 && !L.out) knockedOut();
+    if (firstMine && game) { lastKey = ''; onGame(); return; }
+    if (game?.state === 'lobby') lobbyView();
+    if (game?.state === 'reveal') classicReveal();
+    if (game?.state === 'ended') endView();
+  }, e => fail(e, 'Loading your player')));
+  unsubs.push(onSnapshot(gref, s => {
+    if (!s.exists()) { game=null; setPV(`<div class="pmsg"><div class="bigemoji">👋</div><h2>The host closed this game</h2><a class="btn big" href="#/">Home</a></div>`); return; }
+    game = s.data();
+    try { onGame(); } catch (e) { fail(e, 'Showing the game'); }
+  }, e => fail(e, 'Loading the game')));
+  unsubs.push(onSnapshot(query(collection(db,'games',pin,'events'), where('to','==',uid)), s => {
+    if (firstEv) { firstEv=false; return; }
+    s.docChanges().forEach(ch => { if (ch.type==='added') { const e=ch.doc.data(); toast(victimText(e), (e.type==='hackfail'||e.type==='blocked')?'ok':'bad'); } });
+  }, onErr));
+  timers.push(setInterval(hud, 500));
+
+  function hud(){
+    const el = $('#hud'); if (!el || !mine) return;
+    let t = '';
+    if (game?.state === 'playing') {
+      const left = game.endsAt - Date.now(); t = '⏱ ' + fmtTime(Math.max(0,left));
+      if (left <= 0 && L.loopOn && !L.over) { L.over = true; waitingEnd(); }
+    }
+    const md = game?.mode, sh = mine.shield ? ' 🛡️' : '', lv = Math.max(0, mine.lives ?? 3);
+    const main = md === 'race' ? `🏁 ${fmtNum(mine.score)} / ${game.goal||15}${sh}`
+      : md === 'survival' ? `${fmtNum(mine.score)} pts ${lv ? '❤️'.repeat(lv) : '💀'}${sh}${L.streak > 1 ? ' 🔥×' + Math.min(L.streak,5) : ''}`
+      : md === 'fishing' ? `${fmtNum(mine.score)} kg 🎣 Lv${mine.mult||1}`
+      : md === 'hack' ? `${fmtNum(mine.score)} 💾${sh} ⛏️×${mine.mult||1}`
+      : `${fmtNum(mine.score)} ${esc(unit())}`;
+    el.innerHTML = `<span>${esc(mine.avatar)} ${esc(mine.nickname)}</span><span class="hudtimer">${t}</span><span class="score">${main}</span>`;
+  }
+
+  function onGame(){
+    if (!mine) return pvMsg('<p class="center muted-l">Loading your player…</p>');
+    const key = game.state + ':' + game.currentQ, changed = key !== lastKey; lastKey = key; hud();
+    if (game.state === 'lobby') return lobbyView();
+    if (game.state === 'ended') return endView();
+    if (game.mode === 'classic') {
+      if (game.state === 'question' && changed) classicQuestion();
+      if (game.state === 'reveal') classicReveal();
+    } else if (game.state === 'playing' && !L.loopOn) startLoop();
+  }
+
+  function lobbyView(){
+    if (!mine) return;
+    if (game.mode === 'hack' && !mine.password) return passwordPicker(() => {});
+    const m = modeOf(game.mode);
+    setPV(`<div class="pmsg"><div class="bigemoji bob">${esc(mine.avatar)}</div><h2>You're in, ${esc(mine.nickname)}!</h2>
+      <p class="muted-l">Waiting for the host to start…</p><p><span class="tag">${m.icon} ${m.name}</span> <span class="tag">${esc(game.quizTitle)}</span></p>
+      ${game.mode==='hack'?`<p>Your password: <b class="tag">${esc(mine.password)}</b></p>`:''}
+      <p class="muted-l" style="margin-top:22px">Pick your avatar</p>
+      <div class="avpick">${[...new Set([mine.avatar, ...((isGoogle() && me.uid === uid) ? myAvatars() : AVATARS)])].map(a=>`<button data-a="${a}" class="${a===mine.avatar?'on':''}">${a}</button>`).join('')}</div></div>`);
+    $$('#pv [data-a]').forEach(b => b.onclick = () => updateDoc(pref, { avatar:b.dataset.a }).catch(onErr));
+  }
+
+  function passwordPicker(done){
+    const opts = shuffle(PASSWORDS).slice(0,3);
+    setPV(`<div class="pmsg"><div class="bigemoji">🔐</div><h2>Choose your password</h2>
+      <p class="muted-l">Other players will try to guess it to hack your crypto.</p>
+      <div class="choices">${opts.map(p=>`<button class="btn big term" data-p="${p}">${p}</button>`).join('')}</div></div>`);
+    $$('#pv [data-p]').forEach(b => b.onclick = async () => {
+      $$('#pv [data-p]').forEach(x=>x.disabled=true);
+      try { await updateDoc(pref, { password:b.dataset.p }); mine.password = b.dataset.p; done(); } catch (e) { onErr(e); }
+    });
+  }
+
+  /* --- classic --- */
+  function classicQuestion(){
+    const i = game.currentQ, q = game.questions[i];
+    if (mine?.answeredQ === i || L.answeredQ === i) return setPV(`<div class="pmsg"><div class="bigemoji bob">🔒</div><h2>Answer locked in!</h2><p class="muted-l">Waiting for everyone else…</p></div>`);
+    L.shownAt = Date.now();
+    setPV(`<div class="timerbar"><div id="ptbar"></div></div><div class="card qtext small">${esc(q.q)}</div>
+      <div class="answers tap">${q.a.map((a,j)=>`<button class="ans c${j}" data-j="${j}"><span class="shape">${SHAPES[j]}</span>${esc(a)}</button>`).join('')}</div>`);
+    $$('#pv [data-j]').forEach(b => b.onclick = () => answerClassic(+b.dataset.j));
+    const iv = setInterval(() => {
+      if (!game || game.state!=='question' || game.currentQ!==i) return clearInterval(iv);
+      const left = Math.max(0, L.shownAt + q.t*1000 - Date.now()), bar = $('#ptbar');
+      if (bar) bar.style.width = (left/(q.t*1000)*100)+'%';
+      if (left <= 0 && L.answeredQ !== i) { clearInterval(iv); L.answeredQ = i; setPV(`<div class="pmsg"><div class="bigemoji">⏰</div><h2>Time's up!</h2></div>`); }
+    }, 200);
+    timers.push(iv);
+  }
+  async function answerClassic(j){
+    const i = game.currentQ; if (L.answeredQ === i) return; L.answeredQ = i;
+    const q = game.questions[i], ok = j === q.c, elapsed = (Date.now()-L.shownAt)/1000;
+    const pts = ok ? Math.round(1000 * (1 - Math.min(elapsed/q.t, 1)/2)) : 0;
+    setPV(`<div class="pmsg"><div class="bigemoji bob">🔒</div><h2>Answer locked in!</h2><p class="muted-l">Waiting for everyone else…</p></div>`);
+    try { await updateDoc(pref, { answeredQ:i, answer:j, lastOk:ok, lastPts:pts, score:increment(pts), correct:increment(ok?1:0) }); }
+    catch (e) { onErr(e); }
+  }
+  function classicReveal(){
+    if (!mine || !game) return;
+    const q = game.questions[game.currentQ], did = mine.answeredQ === game.currentQ, ok = did && mine.lastOk;
+    setPV(`<div class="pmsg ${ok?'good':'badbg'}"><div class="bigemoji">${ok?'✅':did?'❌':'⏰'}</div>
+      <h2>${ok?'Correct!':did?'Not quite!':'Too slow!'}</h2>${ok?`<p class="gain">+${fmtNum(mine.lastPts)}</p>`:''}
+      ${ok?'':`<p>The answer was <b>${esc(q.a[q.c])}</b></p>`}
+      <p class="muted-l">You're <b>#${rankOf()}</b> with ${fmtNum(mine.score)} points</p></div>`);
+  }
+
+  /* --- self-paced modes --- */
+  function startLoop(){
+    L.loopOn = true;
+    if (game.mode === 'hack' && !mine?.password) return passwordPicker(() => cont());
+    nextQ();
+  }
+  function waitingEnd(){ setPV(`<div class="pmsg"><div class="bigemoji bob">⏰</div><h2>Time's up!</h2><p class="muted-l">Waiting for the final results…</p></div>`); }
+  function nextQ(){
+    if (!alive() || !game || game.state === 'ended') return;
+    if (game.state !== 'playing' || Date.now() >= game.endsAt) { L.over = true; return waitingEnd(); }
+    if (!L.order.length) {
+      L.order = shuffle(game.questions.map((_,i)=>i));
+      // don't show the same question twice in a row when the deck reshuffles
+      if (L.order.length > 1 && L.order[L.order.length-1] === L.lastQ) L.order.unshift(L.order.pop());
+    }
+    L.lastQ = L.order.pop();
+    const q = shuffleAnswers(game.questions[L.lastQ]);   // every player gets the answers in a different spot
+    setPV(`<div class="card qtext small">${esc(q.q)}</div>
+      <div class="answers tap">${q.a.map((a,j)=>`<button class="ans c${j}" data-j="${j}"><span class="shape">${SHAPES[j]}</span>${esc(a)}</button>`).join('')}</div>
+      <div id="fb" class="fb"></div>`);
+    $$('#pv [data-j]').forEach(b => b.onclick = () => {
+      const j = +b.dataset.j, ok = j === q.c;
+      $$('#pv [data-j]').forEach(x => { x.disabled = true; const k=+x.dataset.j; x.classList.add(k===q.c?'right':(k===j?'wrongpick':'dim')); });
+      if (ok) { setText('#fb','✅ Correct!'); updateDoc(pref, { correct:increment(1) }).catch(()=>{}); setTimeout(() => { if (okToGo()) reward(); }, 650); }
+      else {
+        setText('#fb', '❌ The answer was: ' + q.a[q.c]);
+        if (game.mode === 'survival') { L.streak = 0; loseLife(); }
+        setTimeout(cont, 1800);
+      }
+    });
+  }
+  function reward(){
+    const f = ({ treasure:chests, hack:hackRewards, race:raceReward, survival:survivalReward, fishing:fishReward })[game.mode];
+    f ? f() : cont();
+  }
+
+  /* hidden-box picker shared by the new modes: shows 3 closed boxes, reveals all after you pick one */
+  function boxPick(title, sub, lid, opts, label, apply){
+    setPV(`<div class="pmsg"><h2>${esc(title)}</h2>${sub ? `<p class="muted-l">${esc(sub)}</p>` : ''}
+      <div class="chests">${opts.map((_,i)=>`<button class="chest" data-i="${i}"><span class="lid water">${lid}</span></button>`).join('')}</div></div>`);
+    $$('#pv .chest').forEach(b => b.onclick = async () => {
+      const i = +b.dataset.i;
+      $$('#pv .chest').forEach((c,k) => { const [ic,tx,sb] = label(opts[k]); c.disabled = true;
+        c.classList.add('open', k===i ? 'picked' : 'other'); c.innerHTML = `<span class="ci">${ic}</span><b>${esc(tx)}</b><small>${esc(sb)}</small>`; });
+      await sleep(1300);
+      if (!okToGo()) return;
+      try { if (await apply(opts[i]) === 'wait') return; } catch (e) { onErr(e); }
+      cont();
+    });
+  }
+  // knock something off another player (blocked by their shield)
+  async function attack(vid, field, amt, type){
+    const vref = doc(db,'games',pin,'players',vid); let blocked = false, vname = '';
+    await runTransaction(db, async tx => {
+      const v = await tx.get(vref); if (!v.exists()) throw new Error('That player left the game');
+      const d = v.data(); vname = d.nickname;
+      if (d.shield) { blocked = true; tx.update(vref, { shield:false }); return; }
+      const cur = field === 'lives' ? (d.lives ?? 3) : (d.score || 0);
+      tx.update(vref, { [field]:Math.max(0, cur - amt) });
+    });
+    logEvent(blocked ? 'blocked' : type, vid, vname, amt);
+    return { blocked, vname };
+  }
+
+  /* --- Speed Race --- */
+  async function raceReward(){
+    const goal = game.goal || 15, now = (mine.score||0) + 1;
+    await addScore(1).catch(onErr);
+    if (now >= goal) return finishedRace();
+    if (Math.random() < 0.4) return boxPick('Power-up boxes!', 'Pick one', '❓', [0,1,2].map(() => weighted(RACE_TABLE)), raceLabel, async o => {
+      if (o.k === 'turbo') { await addScore(o.n); if (now + o.n >= goal) { finishedRace(); return 'wait'; } }
+      else if (o.k === 'oops') await changeScore(s => s - 1);
+      else if (o.k === 'shield') { await updateDoc(pref, { shield:true }); toast('🛡️ Shield up!','ok'); }
+      else if (o.k === 'banana') { pickTarget('Throw a banana peel at…', async t => {
+        const r = await attack(t.id, 'score', 2, 'banana');
+        flash(r.blocked ? '🛡️' : '🍌', r.blocked ? 'Blocked!' : 'Splat!', r.blocked ? `${r.vname}'s shield stopped it` : `${r.vname} slid back 2`);
+        await sleep(1400); cont(); }); return 'wait'; }
+    });
+    flash('🏎️', '+1', `${now} / ${goal}`); await sleep(500); cont();
+  }
+  function finishedRace(){ L.over = true; flash('🏁', 'You crossed the finish line!', 'Waiting for the results…'); }
+
+  /* --- Last One Standing --- */
+  async function survivalReward(){
+    L.streak = (L.streak||0) + 1;
+    const m = Math.min(L.streak, 5), pts = 10 * m;
+    await addScore(pts).catch(onErr);
+    if (Math.random() < 0.3) return boxPick('Lucky boxes!', `+${pts} pts (streak ×${m})`, '❓', [0,1,2].map(() => weighted(SURVIVAL_TABLE)), survLabel, async o => {
+      if (o.k === 'life') { if ((mine.lives ?? 3) < 5) await updateDoc(pref, { lives:increment(1) }); else await addScore(25); }
+      else if (o.k === 'bonus') await addScore(o.n);
+      else if (o.k === 'shield') { await updateDoc(pref, { shield:true }); toast('🛡️ Shield up!','ok'); }
+      else if (o.k === 'fireball') {
+        const alive = (game.lb||[]).filter(p => p.id !== uid && p.alive !== false);
+        if (!alive.length && (game.lb||[]).length) { await addScore(25); return; }
+        pickTarget('Throw a fireball at…', async t => {
+          const r = await attack(t.id, 'lives', 1, 'fireball');
+          flash(r.blocked ? '🛡️' : '🔥', r.blocked ? 'Blocked!' : 'Direct hit!', r.blocked ? `${r.vname}'s shield stopped it` : `${r.vname} lost a life`);
+          await sleep(1400); cont(); });
+        return 'wait';
+      }
+    });
+    flash('🔥', `+${pts}`, m > 1 ? `Streak ×${m}!` : 'Keep the streak going'); await sleep(600); cont();
+  }
+  async function loseLife(){
+    const left = (mine.lives ?? 3) - 1;
+    try { await updateDoc(pref, { lives:Math.max(0, left) }); } catch (e) { onErr(e); }
+    if (left <= 0) knockedOut(); else toast(`💔 ${left} ${left === 1 ? 'life' : 'lives'} left`, 'bad');
+  }
+  function knockedOut(){
+    if (L.out) return; L.out = true; L.over = true;
+    setPV(`<div class="pmsg badbg"><div class="bigemoji">💀</div><h2>You're out!</h2><p class="gain">${fmtNum(mine.score)} pts</p>
+      <p class="muted-l">Watch the big screen to see who's the last one standing.</p></div>`);
+  }
+
+  /* --- Fishing Frenzy --- */
+  function fishReward(){
+    const lvl = mine.mult || 1, boost = kg => Math.round(kg * (1 + 0.5*(lvl-1)));
+    boxPick('Where do you cast?', 'Pick a spot', '🌊', [0,1,2].map(() => weighted(FISH_TABLE)), o => fishLabel(o, lvl), async o => {
+      if (o.k === 'fish') { if (o.kg) await addScore(boost(o.kg)); }
+      else if (o.k === 'rod') { await updateDoc(pref, { mult:increment(1) }); toast(`🎣 Rod upgraded to level ${lvl+1}`,'ok'); }
+      else if (o.k === 'whirl') await changeScore(s => s * 0.8);
+      else if (o.k === 'thief') { pickTarget('Send your shark after…', async t => {
+        const amt = await steal(t.id, 0.15, 'shark'); flash('🦈', `Stole ${fmtNum(amt)} kg!`, `from ${t.n}`); await sleep(1400); cont(); }); return 'wait'; }
+    });
+  }
+
+  const addScore = n => updateDoc(pref, { score:increment(Math.round(n)) });
+  const changeScore = fn => runTransaction(db, async tx => {
+    const s = await tx.get(pref); tx.update(pref, { score:Math.max(0, Math.round(fn(s.data().score||0))) });
+  });
+  const logEvent = (type, to, toName, amt=0) => addDoc(collection(db,'games',pin,'events'),
+    { type, from:uid, fromName:mine?.nickname||'?', to, toName, amt, at:Date.now(), expireAt:expiry() }).catch(()=>{});
+  async function steal(vid, p, type){
+    const vref = doc(db,'games',pin,'players',vid); let amt=0, vname='';
+    await runTransaction(db, async tx => {
+      const v = await tx.get(vref), m = await tx.get(pref);
+      if (!v.exists()) throw new Error('That player left the game');
+      const vs = v.data().score||0; vname = v.data().nickname; amt = Math.floor(vs*p);
+      tx.update(vref, { score:vs-amt }); tx.update(pref, { score:(m.data().score||0)+amt });
+    });
+    logEvent(type, vid, vname, amt); return amt;
+  }
+  async function swap(vid){
+    const vref = doc(db,'games',pin,'players',vid); let vname='';
+    await runTransaction(db, async tx => {
+      const v = await tx.get(vref), m = await tx.get(pref);
+      if (!v.exists()) throw new Error('That player left the game');
+      vname = v.data().nickname;
+      tx.update(vref, { score:m.data().score||0 }); tx.update(pref, { score:v.data().score||0 });
+    });
+    logEvent('swap', vid, vname);
+  }
+  function flash(icon, title, sub){ setPV(`<div class="pmsg"><div class="bigemoji">${icon}</div><h2>${esc(title)}</h2><p class="muted-l">${esc(sub||'')}</p></div>`); }
+
+  async function pickTarget(title, cb){
+    let list = (game.lb||[]).filter(p => p.id !== uid && p.alive !== false);
+    if (!list.length) {
+      const s = await getDocs(collection(db,'games',pin,'players'));
+      list = s.docs.filter(d=>d.id!==uid).map(d=>({ id:d.id, n:d.data().nickname, a:d.data().avatar, s:d.data().score||0 }));
+    }
+    if (!okToGo()) return;
+    if (!list.length) { await addScore(25).catch(()=>{}); flash('🤷','Nobody else is here','Have 25 instead!'); await sleep(1500); return cont(); }
+    setPV(`<div class="pmsg"><h2>${esc(title)}</h2><div class="targets">${list.map((p,i)=>`<button class="target" data-i="${i}">
+      <span class="av">${esc(p.a)}</span><span class="nm">${esc(p.n)}</span><b>${fmtNum(p.s)} ${esc(unit())}</b></button>`).join('')}</div></div>`);
+    $$('#pv .target').forEach(b => b.onclick = async () => {
+      $$('#pv .target').forEach(x => x.disabled = true);
+      try { await cb(list[+b.dataset.i]); } catch (e) { toast(e.message,'bad'); cont(); }
+    });
+  }
+
+  function chests(){
+    const opts = [0,1,2].map(() => weighted(CHEST_TABLE));
+    setPV(`<div class="pmsg"><h2>Pick a chest!</h2><div class="chests">${opts.map((_,i)=>`<button class="chest" data-i="${i}"><span class="lid">🎁</span></button>`).join('')}</div></div>`);
+    $$('#pv .chest').forEach(b => b.onclick = async () => {
+      const i = +b.dataset.i;
+      $$('#pv .chest').forEach((c,k) => { const [ic,tx,sub] = chestLabel(opts[k]); c.disabled = true;
+        c.classList.add('open', k===i ? 'picked' : 'other'); c.innerHTML = `<span class="ci">${ic}</span><b>${esc(tx)}</b><small>${esc(sub)}</small>`; });
+      await sleep(1300);
+      if (okToGo()) applyChest(opts[i]);
+    });
+  }
+  async function applyChest(o){
+    try {
+      if (o.k === 'gain') await addScore(o.amt);
+      else if (o.k === 'mult') await changeScore(s => s*o.x);
+      else if (o.k === 'lose') await changeScore(s => s*(1-o.p));
+      else if (o.k === 'steal') return pickTarget(`Steal ${pct(o.p)} of someone's gold!`, async t => {
+        const amt = await steal(t.id, o.p, 'steal'); flash('🦹', `You stole ${fmtNum(amt)} gold!`, `from ${t.n}`); await sleep(1500); cont(); });
+      else if (o.k === 'swap') return pickTarget('Swap your gold with…', async t => {
+        await swap(t.id); flash('🔄', 'Swapped!', `You traded gold with ${t.n}`); await sleep(1500); cont(); });
+    } catch (e) { onErr(e); }
+    cont();
+  }
+
+  function hackRewards(){
+    const mult = mine?.mult || 1;
+    let opts = [0,1,2].map(() => weighted(HACK_TABLE));
+    // keep it interesting: no duplicate special rewards, and always one crypto option
+    opts = opts.map((o,i) => (o.k!=='gain' && opts.findIndex(x=>x.k===o.k) !== i) ? HACK_TABLE[0][1]() : o);
+    if (!opts.some(o => o.k === 'gain')) opts[0] = HACK_TABLE[0][1]();
+    opts = shuffle(opts);
+    setPV(`<div class="pmsg"><h2>Pick a mystery box!</h2><p class="muted-l">One of them could be a hack…</p>
+      <div class="chests">${opts.map((_,i)=>`<button class="chest" data-i="${i}"><span class="lid">📦</span></button>`).join('')}</div></div>`);
+    $$('#pv .chest').forEach(b => b.onclick = async () => {
+      const i = +b.dataset.i, o = opts[i];
+      $$('#pv .chest').forEach((c,k) => { const [ic,tx,sub] = hackLabel(opts[k], mult, mine?.shield); c.disabled = true;
+        c.classList.add('open', k===i ? 'picked' : 'other'); c.innerHTML = `<span class="ci">${ic}</span><b>${esc(tx)}</b><small>${esc(sub)}</small>`; });
+      await sleep(1300);
+      if (!okToGo()) return;
+      try {
+        if (o.k === 'gain') await addScore(o.amt * mult);
+        else if (o.k === 'upgrade') { await updateDoc(pref, { mult:increment(1) }); toast(`⛏️ Miner upgraded to ×${mult+1}`,'ok'); }
+        else if (o.k === 'shield') { await updateDoc(pref, { shield:true }); toast('🛡️ Firewall up!','ok'); }
+        else if (o.k === 'mult') await changeScore(s => s*2);
+        else if (o.k === 'hack') return doHack();
+      } catch (e) { onErr(e); }
+      cont();
+    });
+  }
+  function doHack(){
+    pickTarget('Who do you want to hack?', async t => {
+      const vref = doc(db,'games',pin,'players',t.id), vs = await getDoc(vref);
+      if (!vs.exists()) throw new Error('That player left the game');
+      const v = vs.data();
+      if (v.shield) {
+        await updateDoc(vref, { shield:false }); logEvent('blocked', t.id, v.nickname);
+        flash('🛡️','Blocked!',`${v.nickname}'s firewall stopped you, but it's gone now.`); await sleep(1800); return cont();
+      }
+      const pw = v.password || rand(PASSWORDS);
+      const choices = shuffle([pw, ...shuffle(PASSWORDS.filter(p => p !== pw)).slice(0,3)]);
+      setPV(`<div class="pmsg"><div class="bigemoji">💻</div><h2>Guess ${esc(v.nickname)}'s password</h2>
+        <div class="choices grid2">${choices.map(p=>`<button class="btn big term" data-p="${p}">${p}</button>`).join('')}</div></div>`);
+      $$('#pv [data-p]').forEach(b => b.onclick = async () => {
+        $$('#pv [data-p]').forEach(x => x.disabled = true);
+        try {
+          if (b.dataset.p === pw) { const amt = await steal(t.id, rand([.1,.15,.2,.25,.3]), 'hack');
+            flash('🔓','Access granted!',`You took ${fmtNum(amt)} crypto from ${v.nickname}`); }
+          else { logEvent('hackfail', t.id, v.nickname); flash('⛔','Access denied','Wrong password!'); }
+        } catch (e) { onErr(e); }
+        await sleep(1800); cont();
+      });
+    });
+  }
+
+  /* --- end --- */
+  function endView(){
+    if (!mine) return;
+    const r = rankOf(), lb = game.lb || [];
+    const coins = Math.min(100, 10 + (r===1?30 : r===2?20 : r===3?10 : 0) + 2*(mine.correct||0));
+    const signedHere = isGoogle() && me.uid === uid;
+    setPV(`<div class="pmsg"><div class="bigemoji">${r===1?'🏆':r===2?'🥈':r===3?'🥉':'🎉'}</div>
+      <h2>${r===1?'You won!':`You finished #${r}`}</h2><p class="gain">${fmtNum(mine?.score)} ${esc(unit())}</p>
+      <div class="card" style="text-align:left;margin:18px 0">${lbHTML(lb.slice(0,5), unit())}</div>
+      ${signedHere ? `<p class="gain" style="font-size:1.6rem">+${coins} 🪙 coins</p>`
+                   : `<p class="muted-l">You'd have earned <b>${coins} 🪙 coins</b>. Sign in with Google to collect coins and save your wins.</p>`}
+      <div class="row" style="justify-content:center"><a class="btn big" href="#/playhub">Play again</a>${signedHere?'<a class="btn big ghost" href="#/shop">🛒 Spend coins</a>':''}</div></div>`);
+    if (!L.statsDone && signedHere) {
+      L.statsDone = true; const k = 'stats:' + pin;
+      if (!ls.get(k)) { ls.set(k,'1');
+        updateDoc(doc(db,'users',uid), { gamesPlayed:increment(1), wins:increment(r===1?1:0), totalScore:increment(Math.round(mine.score||0)), coins:increment(coins) })
+          .then(() => { if (profile) profile.coins = (profile.coins||0) + coins; toast(`+${coins} coins! 🪙`,'ok'); }).catch(onErr); }
+    }
+  }
+}
+/* ---------------- play hub ---------------- */
+async function playHub(){
+  const alive = aliveFn();
+  h(`<div class="playgrid">${joinBoxHTML()}
+      <div class="card solohero"><div class="bigemoji">🎯</div><h2>Solo practice</h2>
+        <p class="muted">No host needed. Play any quiz on your own, beat your best score and earn up to <b>30 🪙 coins</b> per run.
+        ${isGoogle() ? `You have <b>🪙 ${fmtNum(profile?.coins)}</b>.` : 'Sign in with Google to keep the coins you earn.'}</p>
+        <div class="row"><a class="btn" href="#/shop">🛒 Open packs</a><a class="btn ghost" href="#/collection">📦 My avatars</a></div></div></div>
+    <div class="card section" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <div class="bigemoji">📄</div>
+      <div style="flex:1;min-width:220px"><h2 style="margin:0">Play from a CSV file</h2>
+        <p class="muted" style="margin:.3em 0 0">Load questions from a spreadsheet (Excel / Google Sheets → Download as CSV). Blooket CSV templates work too.</p></div>
+      <div class="row"><label class="btn pink big" style="margin:0">📂 Choose CSV<input type="file" id="csvplay" accept=".csv,.txt,text/csv" hidden></label>
+        <button class="btn ghost" id="tpl">⬇ Template</button></div>
+      <div id="csvready" style="width:100%"></div></div>
+    <div class="pagehead section"><h2>Pick a quiz to practice</h2><input id="search" placeholder="🔎 Search…"></div>
+    <div class="grid" id="sololist"><p class="muted-l">Loading…</p></div>`);
+  bindJoinBox();
+  $('#tpl').onclick = downloadTemplate;
+  $('#csvplay').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const { questions, skipped } = csvToQuestions(parseCSV(await readCSVFile(f)));
+      if (!questions.length) return toast('No questions found in that file. Check the columns (see the template).','bad');
+      if (questions.some(q => badText(q.q) || q.a.some(x => badText(x)))) return toast('🚫 That file has words that aren\'t allowed','bad');
+      const title = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g,' ').slice(0,80) || 'My CSV quiz';
+      sessionStorage.setItem('csvquiz', JSON.stringify({ title, description:'Imported from a CSV file', cover:'📄', color:'#13b5c8', questions }));
+      $('#csvready').innerHTML = `<p style="margin:.4em 0"><b>✅ ${esc(title)}</b>: ${questions.length} questions loaded${skipped?` (${skipped} rows skipped)`:''}.</p>
+        <div class="row"><a class="btn" href="#/solo/csv">🎯 Practice it</a><a class="btn" href="#/host/csv">▶ Host a game with it</a>
+        <a class="btn ghost" href="#/create/csv">💾 Save as a quiz</a></div>`;
+    } catch (err) { toast('Could not read that file','bad'); }
+  };
+  let list = featuredList();
+  const draw = () => {
+    const q = $('#search').value.trim().toLowerCase();
+    const m = x => !q || [x.title, x.description, x.ownerName, (x.tags||[]).join(' ')].join(' ').toLowerCase().includes(q);
+    $('#sololist').innerHTML = list.filter(m).map(quizCard).join('') || '<p class="muted-l">No matches.</p>';
+  };
+  $('#search').oninput = draw; draw();
+  try {
+    const snap = await getDocs(query(collection(db,'quizzes'), where('public','==',true), limit(300)));
+    if (!alive()) return;
+    list = [...featuredList(), ...snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b)=>(b.plays||0)-(a.plays||0))];
+    draw();
+  } catch (e) { onErr(e); }
+}
+
+/* ---------------- solo practice ---------------- */
+async function solo(ref){
+  const alive = aliveFn();
+  let quiz; try { quiz = await loadQuiz(ref); } catch (e) { return onErr(e); }
+  if (!alive()) return;
+  if (!quiz) return h(`<div class="card narrow center"><h2>Quiz not found</h2><a class="btn" href="#/playhub">Back</a></div>`);
+  const qs = shuffle(quiz.questions).map(shuffleAnswers);
+  let i = 0, score = 0, correct = 0;
+  const best = +(ls.get('best:'+ref) || 0);
+  function show(){
+    if (!alive()) return;
+    if (i >= qs.length) return finish();
+    const q = qs[i], t0 = Date.now(); let done = false;
+    h(`<div class="hqtop"><span class="tag">🎯 ${esc(quiz.title)}</span><span class="tag">Question ${i+1} / ${qs.length}</span>
+         <span class="spacer"></span><span class="coinpill">${fmtNum(score)} pts</span></div>
+       <div class="timerbar"><div id="ptbar"></div></div>
+       <div class="card qtext small">${esc(q.q)}</div>
+       <div class="answers tap">${q.a.map((a,j)=>`<button class="ans c${j}" data-j="${j}"><span class="shape">${SHAPES[j]}</span>${esc(a)}</button>`).join('')}</div>
+       <div id="fb" class="fb"></div>`);
+    const iv = setInterval(() => {
+      const left = Math.max(0, t0 + q.t*1000 - Date.now()), bar = $('#ptbar');
+      if (bar) bar.style.width = (left/(q.t*1000)*100) + '%';
+      if (left <= 0 && !done) reveal(-1);
+    }, 150);
+    timers.push(iv);
+    $$('[data-j]').forEach(b => b.onclick = () => { if (!done) reveal(+b.dataset.j); });
+    function reveal(j){
+      done = true; clearInterval(iv);
+      const ok = j === q.c, pts = ok ? Math.round(1000 * (1 - Math.min((Date.now()-t0)/1000/q.t, 1)/2)) : 0;
+      score += pts; if (ok) correct++;
+      $$('[data-j]').forEach(x => { x.disabled = true; const k=+x.dataset.j; x.classList.add(k===q.c ? 'right' : (k===j ? 'wrongpick' : 'dim')); });
+      $('#fb').innerHTML = (ok ? `✅ Correct! +${pts}` : j < 0 ? `⏰ Time's up! It was: ${esc(q.a[q.c])}` : `❌ It was: ${esc(q.a[q.c])}`)
+        + `<div style="margin-top:12px"><button class="btn big" id="nextq">${i+1 < qs.length ? 'Next ▶' : 'See results 🏁'}</button></div>`;
+      $('#nextq').onclick = () => { i++; show(); };
+    }
+  }
+  async function finish(){
+    const coins = Math.min(30, 5 + 2*correct), newBest = score > best;
+    if (newBest) ls.set('best:'+ref, score);
+    h(`<div class="card narrow center"><div class="bigemoji">${newBest ? '🏆' : '🎉'}</div><h2>${newBest ? 'New best score!' : 'Practice complete!'}</h2>
+        <p class="gain" style="color:#5a43d6">${fmtNum(score)} pts</p><p class="muted">${correct} / ${qs.length} correct · best ${fmtNum(Math.max(best, score))}</p>
+        <p id="coinline" class="muted">${isGoogle() ? 'Adding coins…' : `You'd have earned ${coins} 🪙. Sign in with Google to keep coins.`}</p>
+        <div class="row" style="justify-content:center"><button class="btn big" id="again">🔁 Again</button><a class="btn big ghost" href="#/playhub">Other quiz</a></div></div>`);
+    $('#again').onclick = () => route();
+    if (isGoogle()) {
+      try { await awardCoins(coins); setText('#coinline', `+${coins} 🪙 coins!`); }
+      catch (e) { onErr(e); setText('#coinline', 'Could not add coins.'); }
+    }
+  }
+  show();
+}
+
+/* ---------------- shop ---------------- */
+function shop(){
+  if (!isGoogle()) return needSignIn('Sign in with Google to earn coins and open avatar packs.');
+  const owned = () => profile?.owned || {};
+  const draw = () => {
+    h(`<div class="pagehead"><div><h1>🛒 Shop</h1><p class="muted-l" style="margin:0">Every pack gives you one random avatar. Earn coins by finishing games and solo practice.</p></div>
+        <div class="row"><span class="coinpill big">🪙 ${fmtNum(profile?.coins)}</span><a class="btn ghost" href="#/collection">📦 My avatars</a></div></div>
+      <div class="packs">${PACKS.map(p => {
+        const items = ITEMS.filter(i => i.pack === p.id), have = items.filter(i => owned()[i.id] > 0).length;
+        const rars = Object.keys(RARITY).filter(r => items.some(i => i.r === r)), tot = rars.reduce((t,r)=>t+RARITY[r].w,0);
+        return `<div class="pack"><div class="packtop" style="background:${p.color}"><span class="pi">${p.icon}</span><h3>${esc(p.name)}</h3></div>
+          <div class="packbody">
+            <div class="drops">${items.map(i => `<span class="drop ${owned()[i.id]>0?'':'locked'}" style="--rc:${RARITY[i.r].c}" title="${esc(i.name)} · ${RARITY[i.r].n}">${i.e}</span>`).join('')}</div>
+            <div class="odds">${rars.map(r => `<span style="--rc:${RARITY[r].c}"><b>${RARITY[r].n}</b> ${Math.round(RARITY[r].w/tot*1000)/10}%</span>`).join('')}</div>
+            <p class="muted" style="margin:0;font-size:.85rem">Collected ${have}/${items.length}</p>
+            <button class="btn pink wide" data-buy="${p.id}" ${(profile?.coins||0) < p.price ? 'disabled' : ''}>Open · 🪙 ${p.price}</button>
+          </div></div>`; }).join('')}</div>`);
+    $$('[data-buy]').forEach(b => b.onclick = () => openPack(PACKS.find(p => p.id === b.dataset.buy)));
+  };
+  async function openPack(pack){
+    if ((profile?.coins||0) < pack.price) return toast('Not enough coins','bad');
+    const modal = document.createElement('div'); modal.className = 'modal';
+    modal.innerHTML = `<div class="modalbox"><span class="shake">${pack.icon}</span><h2>Opening ${esc(pack.name)}…</h2></div>`;
+    document.body.appendChild(modal);
+    const item = rollPack(pack), ref = doc(db,'users',me.uid);
+    let count = 0;
+    try {
+      await runTransaction(db, async tx => {
+        const s = await tx.get(ref), d = s.data() || {};
+        if ((d.coins||0) < pack.price) throw new Error('Not enough coins');
+        count = ((d.owned||{})[item.id] || 0) + 1;
+        tx.update(ref, { coins:(d.coins||0) - pack.price, ['owned.'+item.id]:count });
+      });
+      profile.coins = (profile.coins||0) - pack.price;
+      profile.owned = { ...(profile.owned||{}), [item.id]:count };
+      renderTopbar();
+    } catch (e) { modal.remove(); return e.message === 'Not enough coins' ? toast('Not enough coins','bad') : onErr(e); }
+    await sleep(1400);
+    const R = RARITY[item.r];
+    modal.innerHTML = `<div class="modalbox"><div class="revealcard" style="--rc:${R.c}"><div class="big">${item.e}</div>
+        <h2>${esc(item.name)}</h2><span class="rar">${R.n}</span>
+        <p>${count === 1 ? '✨ <b>NEW!</b> Added to your collection.' : `Duplicate. You now have ${count}. You can sell extras for 🪙 ${R.sell} in My avatars.`}</p>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="equip">Use as avatar</button>
+          <button class="btn pink" id="again" ${(profile.coins||0) < pack.price ? 'disabled' : ''}>Open another · 🪙 ${pack.price}</button>
+          <button class="btn ghost" id="close">Close</button></div></div></div>`;
+    modal.querySelector('#close').onclick = () => { modal.remove(); draw(); };
+    modal.querySelector('#again').onclick = () => { modal.remove(); draw(); openPack(pack); };
+    modal.querySelector('#equip').onclick = async () => { await equip(item.e); modal.remove(); draw(); };
+  }
+  draw();
+}
+async function equip(e){
+  try { await updateDoc(doc(db,'users',me.uid), { avatar:e }); profile.avatar = e; renderTopbar(); toast(`Avatar set to ${e}`,'ok'); }
+  catch (err) { onErr(err); }
+}
+
+/* ---------------- my avatars (collection) ---------------- */
+function collectionPage(){
+  if (!isGoogle()) return needSignIn('Sign in with Google to collect avatars.');
+  const draw = () => {
+    const owned = profile?.owned || {}, total = ITEMS.filter(i => owned[i.id] > 0).length;
+    const tile = (e, name, r, n, id) => {
+      const has = n > 0, R = RARITY[r] || { c:'#d9dcef', n:'Free', sell:0 };
+      return `<div class="ctile ${has?'':'locked'} ${has && profile.avatar===e ? 'on':''}" style="--rc:${R.c}">
+        ${n > 1 ? `<span class="cnt">×${n}</span>` : ''}<span class="e">${has ? e : '❓'}</span>
+        <b style="font-size:.9rem">${has ? esc(name) : '???'}</b><small>${R.n}</small>
+        ${has ? (profile.avatar===e ? '<small>✔ Equipped</small>' : `<button class="btn small" data-eq="${e}">Use</button>`) : ''}
+        ${n > 1 ? `<button class="btn small ghost" data-sell="${id}">Sell 1 · 🪙${R.sell}</button>` : ''}</div>`;
+    };
+    h(`<div class="pagehead"><div><h1>📦 My avatars</h1><p class="muted-l" style="margin:0">Collected ${total} / ${ITEMS.length}</p></div>
+        <div class="row"><span class="coinpill big">🪙 ${fmtNum(profile?.coins)}</span><a class="btn" href="#/shop">🛒 Shop</a></div></div>
+      <h2 class="section">Free avatars</h2><div class="coll">${AVATARS.map(e => tile(e, 'Starter', 'free', 1)).join('')}</div>
+      ${PACKS.map(p => `<h2 class="section">${p.icon} ${esc(p.name)}</h2><div class="coll">${ITEMS.filter(i => i.pack===p.id).map(i => tile(i.e, i.name, i.r, owned[i.id]||0, i.id)).join('')}</div>`).join('')}`);
+    $$('[data-eq]').forEach(b => b.onclick = async () => { await equip(b.dataset.eq); draw(); });
+    $$('[data-sell]').forEach(b => b.onclick = async () => {
+      const item = ITEMS.find(i => i.id === b.dataset.sell), R = RARITY[item.r], ref = doc(db,'users',me.uid);
+      b.disabled = true;
+      try {
+        let left = 0;
+        await runTransaction(db, async tx => {
+          const d = (await tx.get(ref)).data() || {}, n = (d.owned||{})[item.id] || 0;
+          if (n < 2) throw new Error('You need to keep at least one');
+          left = n - 1; tx.update(ref, { ['owned.'+item.id]:left, coins:(d.coins||0) + R.sell });
+        });
+        profile.owned = { ...profile.owned, [item.id]:left }; profile.coins = (profile.coins||0) + R.sell;
+        renderTopbar(); toast(`Sold ${item.e} for ${R.sell} coins`,'ok'); draw();
+      } catch (e) { onErr(e); b.disabled = false; }
+    });
+  };
+  draw();
+}
+} // end start()
+</script>
+</body>
+</html>
